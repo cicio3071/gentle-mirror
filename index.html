@@ -789,7 +789,10 @@ function loadState(){
     if(!state.checklistInstances) state.checklistInstances=[];
   }catch(e){}
 }
-function saveState(){ localStorage.setItem("gm_v3",JSON.stringify(state)); }
+function saveState(){
+  try{ localStorage.setItem("gm_v3",JSON.stringify(state)); }
+  catch(e){ showToast("⚠️ 儲存失敗，可能是空間不足"); }
+}
 
 // ── WELCOME ──
 function startApp(){
@@ -1011,6 +1014,7 @@ function caseCardHtml(c, lane){
 function renderLaneSelect(selectedKey){
   document.getElementById("lane-select").innerHTML=LANES.map(l=>`<div class="lane-opt ${l.key===selectedKey?"selected":""}"
     style="--opt-color:${l.color};--opt-bg:${l.bg}" data-lane="${l.key}" onclick="pickLane('${l.key}')">${l.icon} ${l.name}</div>`).join("");
+  document.getElementById("lane-select").dataset.selected=selectedKey;
 }
 function pickLane(key){
   document.querySelectorAll(".lane-opt").forEach(el=>el.classList.toggle("selected", el.dataset.lane===key));
