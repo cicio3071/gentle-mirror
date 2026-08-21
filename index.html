@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="description" content="輕鏡 · 你今天存在著 — 一個只屬於你的小角落">
+<meta name="description" content="輕鏡 · 候辦、清單、便條與常用工具的個人工作台">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="輕鏡">
 <meta name="theme-color" content="#fdf8f4" id="theme-color-meta">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23fef4ec'/%3E%3Cellipse cx='32' cy='30' rx='14' ry='18' fill='none' stroke='%23e8a87c' stroke-width='3.5'/%3E%3Cline x1='32' y1='48' x2='32' y2='54' stroke='%23e8a87c' stroke-width='3' stroke-linecap='round'/%3E%3Cellipse cx='32' cy='28' rx='6' ry='8' fill='%23e8a87c' opacity='0.25'/%3E%3C/svg%3E">
-<title>輕鏡 · 你今天存在著</title>
+<title>輕鏡 · 個人工作台</title>
 <style>
   /* Emoji fallback patch：修復 Windows 更新後 emoji 顯示為方框的問題。
      只針對 emoji 的 unicode 範圍掛載系統 emoji 字型，不影響其他文字。 */
@@ -113,10 +113,6 @@ body {
 .top-greeting { font-size: 18px; font-weight: 500; }
 .top-date { font-size: 13px; color: var(--text-sub); margin-top: 2px; }
 .top-right { display: flex; align-items: center; gap: 10px; }
-.streak-badge {
-  background: var(--surface2); border-radius: 20px;
-  padding: 6px 14px; font-size: 13px; color: var(--accent1); border: 1.5px solid var(--border);
-}
 .tab-content { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 20px calc(88px + env(safe-area-inset-bottom)); }
 .tab-pane { display: none; animation: fadeIn 0.35s ease; }
 .tab-pane.active { display: block; }
@@ -163,7 +159,6 @@ body {
   .tab-content { padding: 16px 36px 40px; }
   .card { align-self: start; }
   .notes-wall { grid-template-columns: 1fr 1fr 1fr; }
-  .mood-options { grid-template-columns: 1fr 1fr 1fr; }
 }
 /* ── DESKTOP ── */
 @media (min-width: 1024px) {
@@ -176,12 +171,7 @@ body {
   .top-greeting { font-size: 22px; }
   .top-date { font-size: 14px; }
   .tab-content { padding: 20px 48px 48px; }
-  .tab-pane#tab-today { display: none; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
-  .tab-pane#tab-today.active { display: grid; }
-  .tab-pane#tab-today .card:first-child { grid-column: 1 / -1; }
   .notes-wall { grid-template-columns: 1fr 1fr 1fr; }
-  .checkin-btn { width: 140px; height: 140px; font-size: 56px; }
-  .quote-text { font-size: 19px; }
 }
 
 /* ── CARD ── */
@@ -192,42 +182,24 @@ body {
 }
 .card-title { font-size: 13px; color: var(--text-sub); letter-spacing: 0.05em; margin-bottom: 16px; text-transform: uppercase; }
 
-/* ── CHECKIN ── */
-.checkin-area { display: flex; flex-direction: column; align-items: center; padding: 12px 0 4px; }
-.checkin-btn {
-  width: 120px; height: 120px; border-radius: 50%; border: none; cursor: pointer;
-  display: flex; align-items: center; justify-content: center; font-size: 48px;
-  position: relative; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s;
+/* ── TOOL LINKS (工具) ── */
+.tool-list { display: flex; flex-direction: column; gap: 8px; }
+.tool-item {
+  display: flex; align-items: center; gap: 14px; padding: 13px 14px;
+  background: var(--surface2); border: 1.5px solid var(--border); border-radius: 14px;
+  text-decoration: none; color: inherit; transition: border-color 0.2s, transform 0.15s;
 }
-.checkin-btn.idle { background: var(--checkin-idle); box-shadow: 0 4px 20px var(--checkin-idle-shadow); }
-.checkin-btn.done { background: var(--checkin-done); box-shadow: 0 4px 20px var(--checkin-done-shadow); }
-.checkin-btn:active { transform: scale(0.93); }
-.checkin-ripple { position: absolute; border-radius: 50%; background: rgba(255,255,255,0.4); animation: ripple 0.6s ease-out forwards; pointer-events: none; }
-@keyframes ripple { from{width:0;height:0;opacity:1;transform:translate(-50%,-50%) scale(0)} to{width:200px;height:200px;opacity:0;transform:translate(-50%,-50%) scale(1)} }
-.checkin-label { margin-top: 16px; font-size: 15px; color: var(--text-sub); text-align: center; line-height: 1.7; min-height: 52px; }
-.checkin-feedback { font-size: 14px; color: var(--accent2); text-align: center; line-height: 1.7; margin-top: 10px; }
-
-/* ── QUOTE ── */
-.quote-area { text-align: center; }
-.quote-text { font-size: 17px; line-height: 2; color: var(--text-main); font-weight: 300; min-height: 80px; transition: opacity 0.4s; }
-.quote-source { font-size: 12px; color: var(--text-light); margin-top: 10px; transition: opacity 0.4s; }
-.quote-actions { display: flex; gap: 10px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
-.quote-btn { padding: 8px 20px; border-radius: 20px; border: 1.5px solid var(--border); background: var(--surface); font-size: 13px; font-family: inherit; color: var(--text-sub); cursor: pointer; transition: all 0.2s; }
-.quote-btn:hover { border-color: var(--accent1); color: var(--accent1); }
-.quote-btn.saved { background: var(--surface2); border-color: var(--accent1); color: var(--accent1); }
-
-/* ── MOOD ── */
-.mood-question { font-size: 15px; color: var(--text-sub); margin-bottom: 12px; line-height: 1.7; }
-.mood-options { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; }
-.mood-btn { padding: 12px 6px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--surface2); font-size: 13px; font-family: inherit; color: var(--text-main); cursor: pointer; transition: all 0.2s; text-align: center; line-height: 1.5; }
-.mood-btn:hover { border-color: var(--accent1); }
-.mood-btn.selected { border-color: var(--accent3); background: var(--flip-back); }
-.response-card { margin-top: 16px; padding: 22px 20px; background: var(--flip-back); border: 1.5px solid var(--flip-back-border); border-radius: 16px; text-align: center; animation: fadeIn 0.4s ease; }
-.response-text { font-size: 16px; line-height: 1.9; color: var(--text-main); font-weight: 300; }
-.response-actions { display: flex; gap: 10px; justify-content: center; margin-top: 16px; }
-.response-btn { padding: 8px 18px; border-radius: 20px; border: 1.5px solid var(--border); background: var(--surface); font-size: 13px; font-family: inherit; color: var(--text-sub); cursor: pointer; transition: all 0.2s; }
-.response-btn:hover { border-color: var(--accent2); color: var(--accent2); }
-.response-btn.saved { border-color: var(--accent3); color: var(--accent3); }
+.tool-item:hover { border-color: var(--accent1); }
+.tool-item:active { transform: scale(0.98); }
+.tool-icon {
+  width: 40px; height: 40px; border-radius: 11px; background: var(--surface);
+  border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center;
+  font-size: 19px; flex-shrink: 0;
+}
+.tool-text { flex: 1; min-width: 0; }
+.tool-name { font-size: 14.5px; font-weight: 500; color: var(--text-main); }
+.tool-sub { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+.tool-arrow { font-size: 20px; color: var(--text-light); flex-shrink: 0; }
 
 /* ── CASE BOARD (候辦) ── */
 .case-board { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
@@ -344,14 +316,6 @@ body {
 .theme-btn { padding: 8px 14px; border-radius: 20px; border: 1.5px solid var(--border); background: var(--surface2); font-size: 13px; font-family: inherit; cursor: pointer; color: var(--text-sub); transition: all 0.2s; }
 .theme-btn.active { border-color: var(--accent1); color: var(--accent1); background: var(--surface); }
 /* custom quotes in settings */
-.custom-quote-add { display: flex; gap: 8px; margin-bottom: 12px; }
-.custom-quote-add input { flex: 1; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 10px; background: var(--surface); font-size: 14px; font-family: inherit; color: var(--text-main); outline: none; transition: border-color 0.2s; }
-.custom-quote-add input:focus { border-color: var(--accent1); }
-.custom-quote-add button { flex-shrink: 0; padding: 10px 16px; border-radius: 10px; border: none; background: var(--accent1); color: white; font-size: 14px; font-family: inherit; cursor: pointer; }
-.custom-quote-list { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
-.custom-quote-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; background: var(--surface2); border-radius: 10px; border: 1.5px solid var(--border); font-size: 14px; color: var(--text-main); line-height: 1.6; }
-.custom-quote-item span { flex: 1; }
-.custom-quote-del { background: none; border: none; font-size: 16px; color: var(--text-light); cursor: pointer; flex-shrink: 0; padding: 0; line-height: 1; }
 .custom-quote-empty { font-size: 13px; color: var(--text-light); text-align: center; padding: 12px 0; }
 .setting-about { font-size: 13px; color: var(--text-light); line-height: 1.9; text-align: center; padding: 20px 0 4px; }
 
@@ -379,23 +343,20 @@ body {
   .overlay-title { font-size: 19px; }
   .overlay-sub { font-size: 14px; }
 }
-/* notebook button */
-.notebook-btn { background: none; border: none; font-size: 22px; cursor: pointer; padding: 4px; border-radius: 8px; transition: opacity 0.2s; }
-.notebook-btn:hover { opacity: 0.7; }
 </style>
 </head>
 <body>
 
 <div id="welcome-screen">
   <div class="welcome-inner">
-    <div class="welcome-illus">🌸</div>
-    <h1 class="welcome-title">你好，這裡是你的輕鏡</h1>
-    <p class="welcome-sub">一個只屬於你的小角落<br>不評分、不比較<br>只是陪你好好存在著</p>
+    <div class="welcome-illus">🗂️</div>
+    <h1 class="welcome-title">你好，這裡是輕鏡</h1>
+    <p class="welcome-sub">候辦、清單、便條，加上常用工具的捷徑<br>一個安靜、屬於你自己的工作角落</p>
     <div class="welcome-input-wrap">
       <label>你想讓我怎麼稱呼你？</label>
       <input class="welcome-input" id="name-input" type="text" placeholder="你的名字或暱稱" maxlength="12">
     </div>
-    <button class="welcome-btn" onclick="startApp()">進來吧 🌿</button>
+    <button class="welcome-btn" onclick="startApp()">開始使用</button>
   </div>
 </div>
 
@@ -405,7 +366,7 @@ body {
       <div class="nav-brand-title">輕鏡</div>
       <div class="nav-brand-sub">你今天存在著</div>
     </div>
-    <button class="nav-btn active" onclick="switchTab('today',this)"><span class="nav-icon">🌱</span>今天</button>
+    <button class="nav-btn active" onclick="switchTab('tools',this)"><span class="nav-icon">🗂️</span>工具</button>
     <button class="nav-btn" onclick="switchTab('cases',this)"><span class="nav-icon">📨</span>候辦</button>
     <button class="nav-btn" onclick="switchTab('checklist',this)"><span class="nav-icon">📋</span>清單</button>
     <button class="nav-btn" onclick="switchTab('diary',this)"><span class="nav-icon">📓</span>便條</button>
@@ -418,50 +379,56 @@ body {
         <div class="top-greeting" id="top-greeting">你好</div>
         <div class="top-date" id="top-date"></div>
       </div>
-      <div style="display:flex;align-items:center;gap:10px">
-        <div class="streak-badge" id="streak-badge">🌱 0 天</div>
-        <button class="notebook-btn" onclick="openNotebook()" title="我的引言庫">📒</button>
-      </div>
     </div>
 
     <div class="tab-content">
 
-      <!-- TODAY -->
-      <div class="tab-pane active" id="tab-today">
+      <!-- TOOLS (工具) -->
+      <div class="tab-pane active" id="tab-tools">
         <div class="card">
-          <div class="card-title">今天的你</div>
-          <div class="checkin-area">
-            <button class="checkin-btn idle" id="checkin-btn" onclick="doCheckin(event)">🌙</button>
-            <div class="checkin-label" id="checkin-label">點一下，告訴這一天你在這裡</div>
-            <div class="checkin-feedback" id="checkin-feedback"></div>
+          <div class="card-title">巡堂系統</div>
+          <div class="tool-list">
+            <a class="tool-item" href="https://cicio3071.github.io/class-check/" target="_blank" rel="noopener">
+              <div class="tool-icon">📝</div>
+              <div class="tool-text"><div class="tool-name">巡堂紀錄填寫</div><div class="tool-sub">老師填寫用</div></div>
+              <div class="tool-arrow">›</div>
+            </a>
+            <a class="tool-item" href="https://cicio3071.github.io/class-check-view/" target="_blank" rel="noopener">
+              <div class="tool-icon">🔍</div>
+              <div class="tool-text"><div class="tool-name">巡堂紀錄查詢</div><div class="tool-sub">教學組查看用</div></div>
+              <div class="tool-arrow">›</div>
+            </a>
           </div>
         </div>
         <div class="card">
-          <div class="card-title">今日引言</div>
-          <div class="quote-area">
-            <div class="quote-text" id="quote-text"></div>
-            <div class="quote-source" id="quote-source"></div>
-            <div class="quote-actions">
-              <button class="quote-btn" onclick="nextQuote(true)">換一句</button>
-              <button class="quote-btn" id="quote-add-btn" onclick="addCurrentQuoteToLibrary()">加入我的庫</button>
-            </div>
+          <div class="card-title">報修系統</div>
+          <div class="tool-list">
+            <a class="tool-item" href="https://cicio3071.github.io/repair-system/" target="_blank" rel="noopener">
+              <div class="tool-icon">🛠️</div>
+              <div class="tool-text"><div class="tool-name">設備報修申請</div><div class="tool-sub">老師填寫用</div></div>
+              <div class="tool-arrow">›</div>
+            </a>
+            <a class="tool-item" href="https://cicio3071.github.io/Repair-system-light/" target="_blank" rel="noopener">
+              <div class="tool-icon">📋</div>
+              <div class="tool-text"><div class="tool-name">設備組維修紀錄</div><div class="tool-sub">內部管理用</div></div>
+              <div class="tool-arrow">›</div>
+            </a>
           </div>
         </div>
         <div class="card">
-          <div class="card-title">此刻的心情</div>
-          <div class="mood-question">比較像哪一種？</div>
-          <div class="mood-options">
-            <button class="mood-btn" onclick="selectMood('calm','平靜 🍵')">平靜 🍵</button>
-            <button class="mood-btn" onclick="selectMood('happy','開心 🌻')">開心 🌻</button>
-            <button class="mood-btn" onclick="selectMood('tired','累 🍃')">累 🍃</button>
-            <button class="mood-btn" onclick="selectMood('drained','沒力氣 🪫')">沒力氣 🪫</button>
-            <button class="mood-btn" onclick="selectMood('sad','難過 🌧')">難過 🌧</button>
-            <button class="mood-btn" onclick="selectMood('irritable','煩躁 🌪')">煩躁 🌪</button>
-            <button class="mood-btn" onclick="selectMood('numb','空空的 🫧')">空空的 🫧</button>
-            <button class="mood-btn" onclick="selectMood('unsure','說不清楚 🌙')">說不清楚 🌙</button>
-            <button class="mood-btn" onclick="selectMood('needhug','想被抱抱 🩷')">想被抱抱 🩷</button>
+          <div class="card-title">其他工具</div>
+          <div class="tool-list">
+            <a class="tool-item" href="https://cicio3071.github.io/classroom-check/" target="_blank" rel="noopener">
+              <div class="tool-icon">🧰</div>
+              <div class="tool-text"><div class="tool-name">教室設備配件檢核</div><div class="tool-sub">班級追蹤表</div></div>
+              <div class="tool-arrow">›</div>
+            </a>
+            <a class="tool-item" href="https://cicio3071.github.io/Carrier-lookup/" target="_blank" rel="noopener">
+              <div class="tool-icon">🔎</div>
+              <div class="tool-text"><div class="tool-name">載具序號查詢</div><div class="tool-sub">對照表查詢工具</div></div>
+              <div class="tool-arrow">›</div>
+            </a>
           </div>
-          <div id="mood-response"></div>
         </div>
       </div>
 
@@ -556,22 +523,6 @@ body {
   </div>
 </div>
 
-<!-- NOTEBOOK OVERLAY -->
-<div class="overlay" id="notebook-overlay">
-  <div class="overlay-sheet">
-    <div class="overlay-header">
-      <div class="overlay-title">📒 我的引言庫</div>
-      <button class="overlay-close" id="notebook-close">✕</button>
-    </div>
-    <div class="overlay-sub">你加入的句子，會一起出現在每天的引言輪替裡。</div>
-    <div class="custom-quote-add">
-      <input id="notebook-input" type="text" placeholder="加入一句你喜歡的話…" maxlength="120">
-      <button onclick="addCustomQuoteFromNotebook()">加入</button>
-    </div>
-    <div class="custom-quote-list" id="notebook-quote-list"></div>
-  </div>
-</div>
-
 <!-- CASE MODAL -->
 <div class="overlay" id="case-modal">
   <div class="overlay-sheet">
@@ -656,119 +607,11 @@ body {
 <div class="toast" id="toast"></div>
 
 <script>
-// ── QUOTES ──
-const QUOTES = [
-  {text:"你不需要先變好，才值得被善待。",source:"卡爾·羅傑斯 改寫"},
-  {text:"存在本身，就已經是一種選擇與勇氣。",source:"沙特《存在與虛無》改寫"},
-  {text:"真正的自我接納，不是認輸，而是從那裡，改變才真正開始。",source:"卡爾·羅傑斯"},
-  {text:"你是你這一生相處最久的人，值得你認真對待。",source:"阿德勒心理學"},
-  {text:"允許自己不完美，是自由的起點。",source:"布琳·布朗《脆弱的力量》"},
-  {text:"內向不是缺陷，敏感不是弱點——它們是你感知世界的方式。",source:"蘇珊·坎恩《安靜，就是力量》"},
-  {text:"比較是快樂的竊賊。",source:"羅斯福"},
-  {text:"不完整不代表不完美，有時候空隙才是光進來的地方。",source:"李歐納·科恩"},
-  {text:"接受幫助，不是軟弱，是另一種形式的勇氣。",source:"布琳·布朗"},
-  {text:"你的情緒不是你的敵人，它們是提醒你某些事情很重要的訊號。",source:"ACT 接受與承諾療法"},
-  {text:"你過去的每一個決定，都是當時的你能做到的最好。",source:"自我慈悲理論，克里斯汀·聶夫"},
-  {text:"對自己好一點，就像你對一個你真心喜歡的朋友那樣。",source:"克里斯汀·聶夫《自我慈悲》"},
-  {text:"情緒像天氣，你不是天氣，你是觀察天氣的那個人。",source:"正念減壓 MBSR 觀點"},
-  {text:"慢慢來，是另一種到達的方式。",source:"奧克塔維奧·帕斯 改寫"},
-  {text:"你不必解決所有的事，才能繼續往前走。",source:"敘事治療觀點"},
-  {text:"痛苦說明你還在感受，而感受，是生命力本身。",source:"維克多·法蘭可《活出意義來》改寫"},
-  {text:"你的故事還在寫，現在這一頁不是結局。",source:"敘事治療"},
-  {text:"勇氣不是沒有恐懼，而是帶著恐懼仍然向前。",source:"尼爾森·曼德拉"},
-  {text:"你對他人的善意，也值得給回自己一份。",source:"慈悲心訓練 CFT"},
-  {text:"所謂成長，不是消除軟弱，而是與軟弱和解。",source:"榮格分析心理學改寫"},
-  {text:"你的過去塑造了你，但不定義你的下一步。",source:"存在主義心理學"},
-  {text:"你能夠對自己誠實，這需要的勇氣比你以為的多。",source:"存在主義"},
-  {text:"你的感受不需要被合理化，才能存在。",source:"情緒聚焦療法 EFT"},
-  {text:"你不是你的焦慮，你是那個正在面對焦慮的人。",source:"ACT 去融合技術"},
-  {text:"你的敏感是雷達，不是缺陷。",source:"高敏感族研究，伊蓮·艾融"},
-  {text:"有時候，什麼都不做，只是坐著，也是一種照顧自己。",source:"正念觀點"},
-  {text:"你今天對自己說了什麼，比別人對你說了什麼更重要。",source:"認知行為療法 CBT"},
-  {text:"你的疲憊是真實的，不需要假裝它不存在。",source:"情緒確認技術"},
-  {text:"你對自己的期待可以高，但對自己的愛不應該有條件。",source:"自我慈悲理論"},
-  {text:"你能夠回頭照顧自己，就是你已經開始改變的證明。",source:"行為改變理論"},
-  {text:"你值得佔據空間，你值得發出聲音。",source:"界限與自我主張研究"},
-  {text:"有時迷失方向，不代表走錯，只是還沒找到路。",source:"存在主義"},
-  {text:"你今天選擇打開這裡，是你在照顧自己。",source:"輕鏡"},
-  {text:"你的複雜不是問題，是你豐富的一部分。",source:"後現代心理學"},
-  {text:"慢一點沒關係，你的節奏，就是你的節奏。",source:"輕鏡"},
-];
-
-const MOOD_RESPONSES = {
-  calm:[
-    "平靜也是一種很好的狀態，不用刻意找事做，就這樣待著也很好。",
-    "今天的你很穩，這種安定感，是你慢慢練出來的。",
-    "沒有大起大落，這樣的日子也值得被珍惜。",
-    "平靜的時候最容易被忽略，但這其實很珍貴，好好感受它。",
-    "不是每天都要轟轟烈烈，平靜地過一天，也是一種圓滿。",
-  ],
-  happy:[
-    "欸，不錯耶！今天的你狀態很好，要記住這個感覺喔。",
-    "你今天很棒，真的。這種輕鬆的感覺，值得好好享受。",
-    "看到你今天還不錯，我也跟著開心了一下。",
-    "你值得這種好心情，一點都不是僥倖，是你自己撐出來的。",
-    "這種開心的感覺，是你應得的，好好收下吧。",
-  ],
-  tired:[
-    "累了就累了，沒關係，你已經很努力了，今天可以放自己一馬。",
-    "你今天好累喔，辛苦了，真的辛苦你了。",
-    "就算很累，你還是撐過來了，這真的很厲害，給自己拍拍。",
-    "你已經很努力撐到現在了，剩下的，慢慢來就好。",
-    "累的時候最容易看不起自己，但你今天真的做得很好了。",
-  ],
-  drained:[
-    "提不起勁的時候，不是你懶，是你的電量真的見底了。",
-    "沒力氣很正常，不用逼自己振作，先讓自己躺著也可以。",
-    "今天什麼都不想做也沒關係，這不是你的錯。",
-    "你不是不努力，你是真的累到沒力氣了，這是身體在保護你。",
-    "今天可以什麼都不做，這個允許，現在給你。",
-  ],
-  sad:[
-    "今天很不好受對吧，沒關係，你不需要假裝堅強。",
-    "我知道現在很難受，這種感覺是真的，你不是在小題大作。",
-    "你已經很努力了，就算今天什麼都做不到，也沒關係。",
-    "這種感覺很難受，我懂，你值得被好好抱一下。",
-    "辛苦了，真的辛苦了，今天先讓自己好好被照顧吧。",
-  ],
-  irritable:[
-    "煩躁不是你的問題，有時候情緒就是需要一個出口。",
-    "覺得什麼都不順，這種感覺很消耗人，辛苦了。",
-    "今天看什麼都不順眼，沒關係，你不需要勉強自己冷靜。",
-    "易怒不代表你不好，可能只是累積太多了，需要被釋放。",
-    "煩躁也是一種真實的感受，你不用因為它而責怪自己。",
-  ],
-  numb:[
-    "感覺空空的，什麼都不太想，沒關係，這也是一種狀態。",
-    "麻木有時候是心在保護你，先別急著逼自己感受什麼。",
-    "空空的感覺很難形容，但你不孤單，這裡陪著你。",
-    "麻木不是冷漠，可能是你已經扛了太多，需要先放空。",
-    "空空的也是一種誠實，你不用假裝自己感覺很多。",
-  ],
-  unsure:[
-    "說不清楚也沒關係，有時候心情本來就是一團亂，正常的。",
-    "你不用馬上搞懂自己，慢慢來，這裡不急。",
-    "這種模糊的感覺也是一種真實，你不需要替它找一個答案。",
-    "你今天有點迷惘，沒關係，迷惘也是一種誠實面對自己。",
-    "不確定也是一種答案，你已經很努力在感受自己了。",
-  ],
-  needhug:[
-    "過來，讓我先抱你一下。今天的你，值得被好好疼。",
-    "想被抱抱沒什麼不好意思的，這是你最誠實的需要。",
-    "你今天需要一點溫暖，這裡給你，慢慢收下就好。",
-    "你值得被擁抱，不是因為你做了什麼，只是因為你是你。",
-    "想要被抱抱是很可愛的事，你不用覺得自己太多需求。",
-  ],
-};
-
 // ── STATE ──
 let state = {
   name:"", theme:"light",
   checkinDates:[],
   notes:[],
-  dailyMood:{},
-  dailyQuote:{},
-  customQuotes:[], // [{text, id}]
   cases:[],         // [{id,title,org,note,lane,enteredAt,createdAt}]
   checklistTemplates:[],   // [{id,name,steps:[{id,text}]}]
   checklistInstances:[],   // [{id,title,templateName,steps:[{id,text,done}],createdAt,completedAt}]
@@ -781,9 +624,6 @@ function loadState(){
   try{
     const s=JSON.parse(localStorage.getItem("gm_v3")||"{}");
     Object.assign(state,s);
-    if(!state.dailyMood) state.dailyMood={};
-    if(!state.dailyQuote) state.dailyQuote={};
-    if(!state.customQuotes) state.customQuotes=[];
     if(!state.cases) state.cases=[];
     if(!state.checklistTemplates) state.checklistTemplates=[];
     if(!state.checklistInstances) state.checklistInstances=[];
@@ -797,14 +637,14 @@ function saveState(){
 // ── WELCOME ──
 function startApp(){
   const n=document.getElementById("name-input").value.trim();
-  if(!n){ showToast("先告訴我怎麼稱呼你吧 🌸"); return; }
+  if(!n){ showToast("先告訴我怎麼稱呼你吧"); return; }
   state.name=n; saveState();
   document.getElementById("welcome-screen").classList.add("hide");
   setTimeout(()=>{ document.getElementById("welcome-screen").style.display="none"; document.getElementById("app").style.display="flex"; initApp(); },650);
 }
 
 // ── INIT ──
-let currentQuoteIdx=-1, currentMoodResponse="", starFilterOn=false;
+let starFilterOn=false;
 let editingCaseId=null, editingTemplateId=null, activeInstanceId=null;
 
 function initApp(){
@@ -815,17 +655,11 @@ function initApp(){
   const wd=["日","一","二","三","四","五","六"][d.getUTCDay()];
   document.getElementById("top-date").textContent=d.getUTCFullYear()+" 年 "+(d.getUTCMonth()+1)+" 月 "+d.getUTCDate()+" 日 · 週"+wd;
   document.getElementById("name-setting").value=name;
-  updateStreak();
-  renderCheckin();
-  nextQuote();
-  restoreDailyMood();
   renderNotes();
   renderCaseBoard();
   renderChecklistTab();
   document.getElementById("note-modal").onclick=function(e){if(e.target===this)closeNoteModal();};
   document.getElementById("note-modal-close").onclick=closeNoteModal;
-  document.getElementById("notebook-overlay").onclick=function(e){if(e.target===this)closeNotebook();};
-  document.getElementById("notebook-close").onclick=closeNotebook;
   document.getElementById("case-modal").onclick=function(e){if(e.target===this)closeCaseModal();};
   document.getElementById("case-modal-close").onclick=closeCaseModal;
   document.getElementById("template-modal").onclick=function(e){if(e.target===this)closeTemplateModal();};
@@ -836,7 +670,6 @@ function initApp(){
   document.getElementById("runner-modal-close").onclick=closeRunnerModal;
 }
 
-function updateStreak(){ document.getElementById("streak-badge").textContent="🌱 打卡 "+state.checkinDates.length+" 天"; }
 function applyTheme(t){
   document.documentElement.setAttribute("data-theme",t);
   document.getElementById("theme-light-btn").classList.toggle("active",t==="light");
@@ -846,132 +679,6 @@ function setTheme(t){
   state.theme=t; saveState(); applyTheme(t);
   const meta=document.getElementById("theme-color-meta");
   if(meta) meta.setAttribute("content", t==="dark"?"#1c1f26":"#fdf8f4");
-}
-
-// ── CHECKIN ──
-function renderCheckin(){
-  const today=todayStr(), done=state.checkinDates.includes(today);
-  const btn=document.getElementById("checkin-btn");
-  const label=document.getElementById("checkin-label");
-  const fb=document.getElementById("checkin-feedback");
-  if(done){ btn.className="checkin-btn done"; btn.textContent="🌸"; label.textContent="你已經打卡了。今天的你，已經存在著。"; fb.textContent=buildCheckinFeedback(); }
-  else { btn.className="checkin-btn idle"; btn.textContent="🌙"; label.textContent="點一下，告訴這一天你在這裡"; fb.textContent=""; }
-}
-function buildCheckinFeedback(){
-  const today=todayStr(), doneToday=state.checklistInstances.filter(i=>i.completedAt&&i.completedAt.slice(0,10)===today);
-  if(doneToday.length) return "今天你完成了「"+doneToday[0].title+"」的清單，這很了不起。";
-  return "";
-}
-function doCheckin(e){
-  const today=todayStr();
-  if(state.checkinDates.includes(today)) return;
-  const btn=e.currentTarget;
-  const r=document.createElement("div"); r.className="checkin-ripple"; r.style.left="50%"; r.style.top="50%"; btn.appendChild(r); setTimeout(()=>r.remove(),600);
-  state.checkinDates.push(today); saveState();
-  renderCheckin(); updateStreak(); showToast("✨ 你今天存在著");
-}
-
-// ── QUOTES ──
-function allQuotes(){ return [...QUOTES, ...state.customQuotes.map(q=>({text:q.text,source:"你加入的"}))] ; }
-let quoteShown=[];
-function nextQuote(forceNew){
-  const today=todayStr(), pool=allQuotes();
-  let idx;
-  if(!forceNew&&state.dailyQuote[today]!==undefined&&state.dailyQuote[today]<pool.length){ idx=state.dailyQuote[today]; }
-  else{
-    if(quoteShown.length>=pool.length) quoteShown=[];
-    do{ idx=Math.floor(Math.random()*pool.length); }while(quoteShown.includes(idx));
-    quoteShown.push(idx); state.dailyQuote[today]=idx; saveState();
-  }
-  currentQuoteIdx=idx;
-  const qt=document.getElementById("quote-text"), qs=document.getElementById("quote-source");
-  qt.style.opacity=0; qs.style.opacity=0;
-  setTimeout(()=>{
-    const q=pool[idx]||pool[0];
-    qt.textContent=q.text; qs.textContent="── "+q.source;
-    qt.style.opacity=1; qs.style.opacity=1;
-  },300);
-}
-function addCurrentQuoteToLibrary(){
-  const pool=allQuotes();
-  const q=pool[currentQuoteIdx];
-  if(!q) return;
-  // avoid duplicates
-  if(state.customQuotes.some(c=>c.text===q.text)){ showToast("這句已經在你的庫裡了"); return; }
-  state.customQuotes.push({text:q.text, id:Date.now()});
-  saveState();
-  const btn=document.getElementById("quote-add-btn");
-  if(btn){ btn.textContent="已加入 ✓"; btn.className="quote-btn saved"; setTimeout(()=>{ btn.textContent="加入我的庫"; btn.className="quote-btn"; },2000); }
-  showToast("加入引言庫了 🌸");
-}
-
-// ── CUSTOM QUOTES ──
-function addCustomQuoteFromNotebook(){
-  const input=document.getElementById("notebook-input");
-  const text=input.value.trim();
-  if(!text){ showToast("請輸入句子內容"); return; }
-  if(state.customQuotes.some(q=>q.text===text)){ showToast("這句已經在庫裡了"); return; }
-  state.customQuotes.push({text,id:Date.now()});
-  saveState(); input.value="";
-  renderNotebook(); showToast("加入了 🌸");
-  quoteShown=[];  // reset shown list so new quote can appear soon
-}
-function deleteCustomQuote(id){
-  state.customQuotes=state.customQuotes.filter(q=>q.id!=id);
-  saveState(); renderNotebook(); showToast("已刪除");
-}
-function renderNotebook(){
-  const list=document.getElementById("notebook-quote-list");
-  if(!list) return;
-  if(!state.customQuotes.length){ list.innerHTML='<div class="custom-quote-empty">還沒有加入任何句子<br>可以從今日引言點「加入我的庫」</div>'; return; }
-  list.innerHTML=state.customQuotes.map(q=>`
-    <div class="custom-quote-item">
-      <span>${esc(q.text)}</span>
-      <button class="custom-quote-del" onclick="deleteCustomQuote(${q.id})">✕</button>
-    </div>`).join("");
-}
-function openNotebook(){
-  renderNotebook();
-  document.getElementById("notebook-overlay").classList.add("open");
-}
-function closeNotebook(){
-  document.getElementById("notebook-overlay").classList.remove("open");
-}
-
-// ── MOOD ──
-function selectMood(mood,label){
-  document.querySelectorAll(".mood-btn").forEach(b=>b.classList.remove("selected"));
-  if(event&&event.currentTarget) event.currentTarget.classList.add("selected");
-  else markMoodBtnSelected(mood);
-  const pool=MOOD_RESPONSES[mood];
-  const text=pool[Math.floor(Math.random()*pool.length)];
-  currentMoodResponse=text;
-  state.dailyMood[todayStr()]={mood,text}; saveState();
-  renderMoodCard(mood,text);
-}
-function markMoodBtnSelected(mood){
-  const btn=document.querySelector(`.mood-btn[onclick*="'${mood}'"]`);
-  if(btn) btn.classList.add("selected");
-}
-function renderMoodCard(mood,text){
-  document.getElementById("mood-response").innerHTML=`
-    <div class="response-card">
-      <div class="response-text">${text}</div>
-      <div class="response-actions">
-        <button class="response-btn" onclick="refreshMood('${mood}')">換一句</button>
-      </div>
-    </div>`;
-}
-function refreshMood(mood){
-  const pool=MOOD_RESPONSES[mood], text=pool[Math.floor(Math.random()*pool.length)];
-  currentMoodResponse=text; state.dailyMood[todayStr()]={mood,text}; saveState();
-  document.querySelector(".response-text").textContent=text;
-}
-
-function restoreDailyMood(){
-  const today=todayStr(), saved=state.dailyMood[today];
-  if(saved){ currentMoodResponse=saved.text; renderMoodCard(saved.mood,saved.text); markMoodBtnSelected(saved.mood); }
-  else{ currentMoodResponse=""; document.getElementById("mood-response").innerHTML=""; document.querySelectorAll(".mood-btn").forEach(b=>b.classList.remove("selected")); }
 }
 
 // ── CASE BOARD (候辦) ──
@@ -1158,7 +865,7 @@ function toggleStep(stepId){
   const allDone = inst.steps.every(s=>s.done);
   if(allDone && !inst.completedAt){ inst.completedAt=new Date().toISOString(); confetti(); showToast("🎉 這份清單完成了！"); }
   else if(!allDone && inst.completedAt){ inst.completedAt=null; }
-  saveState(); renderRunner(); renderInstanceList(); renderCheckin();
+  saveState(); renderRunner(); renderInstanceList();
 }
 function deleteInstance(){
   if(!activeInstanceId) return;
@@ -1284,13 +991,10 @@ function importData(e){
     try{
       const d=JSON.parse(ev.target.result);
       Object.assign(state,d);
-        if(!state.dailyMood) state.dailyMood={};
-      if(!state.dailyQuote) state.dailyQuote={};
-      if(!state.customQuotes) state.customQuotes=[];
       if(!state.cases) state.cases=[];
-        if(!state.checklistTemplates) state.checklistTemplates=[];
+      if(!state.checklistTemplates) state.checklistTemplates=[];
       if(!state.checklistInstances) state.checklistInstances=[];
-      saveState(); showToast("資料還原成功 ✨"); initApp(); renderNotes();
+      saveState(); showToast("資料還原成功"); initApp(); renderNotes();
     }catch{ showToast("檔案格式不對，請確認"); }
   };
   r.readAsText(f); e.target.value="";
