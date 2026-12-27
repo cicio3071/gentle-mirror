@@ -963,24 +963,43 @@ function toggleStar(id){ const n=state.notes.find(x=>x.id==id); if(n){n.starred=
 
 // ── SETTINGS ──
 function saveName(v){ state.name=(v.trim()||state.name); saveState(); document.getElementById("top-greeting").textContent=state.name+"，你好"; showToast("名字更新了 🌸"); }
-function exportData(){ const b=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=`gentle-mirror-${todayStr()}.json`; a.click(); showToast("已下載備份檔案"); }
+function exportData(tag=""){ const b=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=`gentle-mirror-${tag}${todayStr()}.json`; a.click(); showToast("已下載備份檔案"); }
+// 匯入、清除前先下載目前的資料；等使用者確認存好了，才真的動手
+function hasData(){ return [state.notes,state.cases,state.checklistTemplates,state.checklistInstances].some(a=>a&&a.length); }
+function backupThen(verb, action){
+  if(!hasData()){ showConfirm(`確定要${verb}嗎？`, action); return; }
+  showConfirm(`${verb}前會先下載一份目前的資料當備份，要繼續嗎？`, ()=>{
+    exportData(verb+"前備份-");
+    showConfirm(`備份檔存好了嗎？<br>按「確定」就會${verb}，目前的資料沒存到就找不回來了。`, action);
+  });
+}
+function isBackup(d){
+  if(!d||typeof d!=="object"||!Array.isArray(d.notes)) return false;
+  const str=v=>typeof v==="string";
+  const ok=(list,check)=>list==null||(Array.isArray(list)&&list.every(x=>x&&check(x)));
+  return ok(d.notes,n=>str(n.text)&&str(n.date)) && ok(d.cases,c=>str(c.title))
+    && ok(d.checklistTemplates,t=>str(t.name)&&Array.isArray(t.steps)&&t.steps.every(s=>s&&str(s.text)))
+    && ok(d.checklistInstances,i=>str(i.title)&&Array.isArray(i.steps)&&i.steps.every(s=>s&&str(s.text)));
+}
 function importData(e){
   const f=e.target.files[0]; if(!f) return;
   const r=new FileReader();
   r.onload=ev=>{
-    try{
-      const d=JSON.parse(ev.target.result);
+    let d;
+    try{ d=JSON.parse(ev.target.result); }catch{ d=null; }
+    if(!isBackup(d)){ showToast("這不是工作櫃的備份檔，請確認"); return; }
+    backupThen("匯入", ()=>{
       Object.assign(state,d);
       if(!state.cases) state.cases=[];
       if(!state.checklistTemplates) state.checklistTemplates=[];
       if(!state.checklistInstances) state.checklistInstances=[];
       saveState(); showToast("資料還原成功"); initApp(); renderNotes();
-    }catch{ showToast("檔案格式不對，請確認"); }
+    });
   };
   r.readAsText(f); e.target.value="";
 }
 function clearData(){
-  showConfirm("確定要清除所有資料嗎？這個動作無法復原。", ()=>{
+  backupThen("清除", ()=>{
     localStorage.removeItem("gm_v3"); location.reload();
   });
 }
