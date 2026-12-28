@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="description" content="輕鏡 · 候辦、清單、便條與常用工具的個人工作台">
+<meta name="description" content="工作櫃 · 候辦、清單、便條與常用工具的個人工作台">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="輕鏡">
+<meta name="apple-mobile-web-app-title" content="工作櫃">
 <meta name="theme-color" content="#fdf8f4" id="theme-color-meta">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23fef4ec'/%3E%3Cellipse cx='32' cy='30' rx='14' ry='18' fill='none' stroke='%23e8a87c' stroke-width='3.5'/%3E%3Cline x1='32' y1='48' x2='32' y2='54' stroke='%23e8a87c' stroke-width='3' stroke-linecap='round'/%3E%3Cellipse cx='32' cy='28' rx='6' ry='8' fill='%23e8a87c' opacity='0.25'/%3E%3C/svg%3E">
-<title>輕鏡 · 個人工作台</title>
+<title>工作櫃 · 個人工作台</title>
 <style>
   /* Emoji fallback patch：修復 Windows 更新後 emoji 顯示為方框的問題。
      只針對 emoji 的 unicode 範圍掛載系統 emoji 字型，不影響其他文字。 */
@@ -32,13 +32,6 @@
   --text-light: #c4a99a; --accent1: #e8a87c; --accent2: #a8c5b0;
   --accent3: #b8a4d4; --accent4: #f2c4c4; --star: #f0c060;
   --nav-bg: rgba(255,255,255,0.92); --shadow-card: 0 2px 12px rgba(180,130,100,0.10);
-  --flip-back: linear-gradient(135deg,#eef6f0,#e8f0fa);
-  --flip-back-border: #d4e4e8;
-  --checkin-idle: linear-gradient(135deg,#fde8d8,#fcd4c0);
-  --checkin-done: linear-gradient(135deg,#d4e8da,#c0dcc8);
-  --checkin-idle-shadow: rgba(232,168,124,0.3);
-  --checkin-done-shadow: rgba(168,197,176,0.3);
-  --timer-track: #f0e6da; --timer-fill: #e8a87c;
   --lane-other: #8fa8c2; --lane-other-bg: #eef3f7;
   --lane-process: #c99a4e; --lane-process-bg: #faf2e2;
   --lane-turn: #d97c5f; --lane-turn-bg: #fcece6;
@@ -50,13 +43,6 @@
   --text-light: #5a6070; --accent1: #e8a87c; --accent2: #7ab898;
   --accent3: #a094cc; --accent4: #c49494; --star: #d4a840;
   --nav-bg: rgba(28,31,38,0.96); --shadow-card: 0 2px 16px rgba(0,0,0,0.35);
-  --flip-back: linear-gradient(135deg,#222c28,#222838);
-  --flip-back-border: #2a3a32;
-  --checkin-idle: linear-gradient(135deg,#2d2a28,#343028);
-  --checkin-done: linear-gradient(135deg,#1e2e28,#1a2824);
-  --checkin-idle-shadow: rgba(232,168,124,0.12);
-  --checkin-done-shadow: rgba(122,184,152,0.12);
-  --timer-track: #363c48; --timer-fill: #e8a87c;
   --lane-other: #8fa8c2; --lane-other-bg: #232a33;
   --lane-process: #d4a860; --lane-process-bg: #2c2822;
   --lane-turn: #e0937a; --lane-turn-bg: #2e2420;
@@ -112,7 +98,6 @@ body {
 .top-bar { padding: 20px 24px 8px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
 .top-greeting { font-size: 18px; font-weight: 500; }
 .top-date { font-size: 13px; color: var(--text-sub); margin-top: 2px; }
-.top-right { display: flex; align-items: center; gap: 10px; }
 .tab-content { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 20px calc(88px + env(safe-area-inset-bottom)); }
 .tab-pane { display: none; animation: fadeIn 0.35s ease; }
 .tab-pane.active { display: block; }
@@ -146,13 +131,12 @@ body {
     padding: 32px 0 max(24px, env(safe-area-inset-bottom));
     justify-content: flex-start; gap: 4px; align-items: stretch; flex-shrink: 0;
   }
-  .nav-btn { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 13px 24px; font-size: 14px; border-radius: 12px; margin: 0 12px; }
+  .nav-btn { flex: none; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 13px 24px; font-size: 14px; border-radius: 12px; margin: 0 12px; }
   .nav-btn .nav-icon { font-size: 20px; }
   .nav-btn.active { background: var(--surface2); }
   .nav-btn.active .nav-icon { transform: none; }
   .nav-brand { display: flex; flex-direction: column; padding: 0 24px 24px; border-bottom: 1.5px solid var(--border); margin-bottom: 12px; }
   .nav-brand-title { font-size: 16px; font-weight: 500; }
-  .nav-brand-sub { font-size: 12px; color: var(--text-light); margin-top: 3px; }
   .app-shell { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; min-height: 0; }
   .top-bar { padding: 28px 36px 10px; }
   .top-greeting { font-size: 20px; }
@@ -198,7 +182,6 @@ body {
 }
 .tool-text { flex: 1; min-width: 0; }
 .tool-name { font-size: 14.5px; font-weight: 500; color: var(--text-main); }
-.tool-sub { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
 .tool-arrow { font-size: 20px; color: var(--text-light); flex-shrink: 0; }
 
 /* ── CASE BOARD (候辦) ── */
@@ -206,7 +189,6 @@ body {
 .case-lane { flex: 0 0 78vw; max-width: 300px; scroll-snap-align: start; min-width: 0; }
 @media (min-width: 768px) { .case-board { overflow-x: visible; } .case-lane { flex: 1 1 0; max-width: none; } }
 .lane-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; margin-bottom: 10px; }
-.lane-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
 .lane-name { font-size: 13.5px; font-weight: 500; flex: 1; }
 .lane-count { font-size: 12px; color: var(--text-sub); }
 .case-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 14px 15px; margin-bottom: 10px; cursor: pointer; box-shadow: var(--shadow-card); transition: transform 0.15s, border-color 0.2s; }
@@ -343,6 +325,27 @@ body {
   .overlay-title { font-size: 19px; }
   .overlay-sub { font-size: 14px; }
 }
+/* ── 表單與小零件 ── */
+.card-note { font-size: 13px; color: var(--text-sub); line-height: 1.8; margin-bottom: 14px; }
+.sheet-body { margin-top: 12px; }
+.field-label { font-size: 13px; color: var(--text-sub); margin-bottom: 8px; }
+.field-wide { width: 100%; margin-bottom: 16px; font-size: 15px; padding: 13px 15px; }
+.note-textarea.steps { min-height: 200px; margin-bottom: 16px; }
+.note-textarea.case-memo { min-height: 160px; margin: 4px 0 16px; }
+.setting-btn.danger, .setting-btn.danger:hover { color: #c4807a; border-color: #f0d4d4; }
+.case-card.done { opacity: 0.75; }
+.done-mark { color: var(--lane-done); }
+.case-lane .empty-state { padding: 24px 12px; }
+.notes-wall .empty-state { grid-column: 1 / -1; }
+
+/* ── 確認視窗 ── */
+#confirm-overlay { position: fixed; inset: 0; z-index: 900; background: rgba(0,0,0,0.45); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 32px; }
+.confirm-box { background: var(--surface); border-radius: 20px; padding: 32px 28px; max-width: 300px; width: 100%; text-align: center; }
+.confirm-msg { font-size: 15px; color: var(--text-main); line-height: 1.8; margin-bottom: 24px; }
+.confirm-actions { display: flex; gap: 10px; justify-content: center; }
+.confirm-actions button { flex: 1; padding: 12px; border-radius: 12px; font-size: 14px; font-family: inherit; cursor: pointer; }
+.confirm-cancel { border: 1.5px solid var(--border); background: var(--surface2); color: var(--text-sub); }
+.confirm-ok { border: none; background: #c4807a; color: white; }
 </style>
 </head>
 <body>
@@ -350,7 +353,7 @@ body {
 <div id="welcome-screen">
   <div class="welcome-inner">
     <div class="welcome-illus">🗂️</div>
-    <h1 class="welcome-title">你好，這裡是輕鏡</h1>
+    <h1 class="welcome-title">你好，這裡是工作櫃</h1>
     <p class="welcome-sub">候辦、清單、便條，加上常用工具的捷徑<br>一個安靜、屬於你自己的工作角落</p>
     <div class="welcome-input-wrap">
       <label>你想讓我怎麼稱呼你？</label>
@@ -363,8 +366,7 @@ body {
 <div id="app" style="display:none">
   <nav class="bottom-nav">
     <div class="nav-brand">
-      <div class="nav-brand-title">輕鏡</div>
-      <div class="nav-brand-sub">你今天存在著</div>
+      <div class="nav-brand-title">工作櫃</div>
     </div>
     <button class="nav-btn active" onclick="switchTab('tools',this)"><span class="nav-icon">🗂️</span>工具</button>
     <button class="nav-btn" onclick="switchTab('cases',this)"><span class="nav-icon">📨</span>候辦</button>
@@ -390,7 +392,7 @@ body {
           <div class="tool-list">
             <a class="tool-item" href="https://cicio3071.github.io/Repair-system-light/" target="_blank" rel="noopener">
               <div class="tool-icon">📋</div>
-              <div class="tool-text"><div class="tool-name">設備組維修紀錄</div><div class="tool-sub">內部管理用</div></div>
+              <div class="tool-text"><div class="tool-name">設備組維修紀錄</div></div>
               <div class="tool-arrow">›</div>
             </a>
           </div>
@@ -400,12 +402,12 @@ body {
           <div class="tool-list">
             <a class="tool-item" href="https://cicio3071.github.io/classroom-check/" target="_blank" rel="noopener">
               <div class="tool-icon">🧰</div>
-              <div class="tool-text"><div class="tool-name">教室設備配件檢核</div><div class="tool-sub">班級追蹤表</div></div>
+              <div class="tool-text"><div class="tool-name">教室設備配件檢核</div></div>
               <div class="tool-arrow">›</div>
             </a>
             <a class="tool-item" href="https://cicio3071.github.io/Carrier-lookup/" target="_blank" rel="noopener">
               <div class="tool-icon">🔎</div>
-              <div class="tool-text"><div class="tool-name">載具序號查詢</div><div class="tool-sub">對照表查詢工具</div></div>
+              <div class="tool-text"><div class="tool-name">載具序號查詢</div></div>
               <div class="tool-arrow">›</div>
             </a>
           </div>
@@ -416,7 +418,7 @@ body {
       <div class="tab-pane" id="tab-cases">
         <div class="card">
           <div class="card-title">候辦看板</div>
-          <div style="font-size:13px;color:var(--text-sub);line-height:1.8;margin-bottom:14px">卡住的案子，不是待辦，是等待——球在誰手上，一眼就看到。</div>
+          <div class="card-note">記錄還在等回覆、跑流程的案子。</div>
           <button class="diary-add-btn" onclick="openCaseModal()"><span>＋</span> 新增案件</button>
           <div class="case-board" id="case-board"></div>
         </div>
@@ -435,7 +437,7 @@ body {
         </div>
         <div class="card">
           <div class="card-title">範本</div>
-          <div style="font-size:13px;color:var(--text-sub);line-height:1.8;margin-bottom:14px">把重複性的流程存成範本（例如採購案的固定步驟），下次開新案子就能直接套用。</div>
+          <div class="card-note">把重複性的流程存成範本（例如採購案的固定步驟），下次開新案子就能直接套用。</div>
           <button class="diary-add-btn" onclick="openTemplateModal()"><span>📋</span> 管理我的範本</button>
         </div>
       </div>
@@ -478,11 +480,11 @@ body {
           </div>
           <div class="setting-row">
             <div><div class="setting-label">清除所有資料</div><div class="setting-sub">等同重新開始，無法復原</div></div>
-            <button class="setting-btn" style="color:#c4807a;border-color:#f0d4d4" onclick="clearData()">清除</button>
+            <button class="setting-btn danger" onclick="clearData()">清除</button>
           </div>
         </div>
 
-        <div class="setting-about">輕鏡 · 你今天存在著<br>所有資料都只存在你的裝置裡</div>
+        <div class="setting-about">所有資料都只存在你的裝置裡</div>
       </div>
 
     </div><!-- /tab-content -->
@@ -510,12 +512,12 @@ body {
       <div class="overlay-title" id="case-modal-title">新增案件</div>
       <button class="overlay-close" id="case-modal-close">✕</button>
     </div>
-    <div style="margin-top:12px">
-      <input class="setting-input" style="width:100%;margin-bottom:16px;font-size:15px;padding:13px 15px" id="case-title-input" placeholder="案件名稱，例如：114學年教科書採購">
-      <input class="setting-input" style="width:100%;margin-bottom:16px;font-size:15px;padding:13px 15px" id="case-org-input" placeholder="對象／單位（選填）">
-      <div style="font-size:13px;color:var(--text-sub);margin-bottom:8px">目前卡在</div>
+    <div class="sheet-body">
+      <input class="setting-input field-wide" id="case-title-input" placeholder="案件名稱，例如：114學年教科書採購">
+      <input class="setting-input field-wide" id="case-org-input" placeholder="對象／單位（選填）">
+      <div class="field-label">目前卡在</div>
       <div class="lane-select" id="lane-select"></div>
-      <textarea class="note-textarea" style="min-height:160px;margin-bottom:16px;margin-top:4px" id="case-note-input" placeholder="備註：需要記住的細節、下一步該做什麼…" maxlength="300"></textarea>
+      <textarea class="note-textarea case-memo" id="case-note-input" placeholder="備註：需要記住的細節、下一步該做什麼…" maxlength="300"></textarea>
       <div class="note-modal-actions">
         <button class="note-save-btn" onclick="saveCase()">儲存</button>
         <button class="note-delete-btn" id="case-delete-btn" style="display:none" onclick="deleteCase()">刪除</button>
@@ -533,9 +535,9 @@ body {
     </div>
     <div class="overlay-sub">每行一個步驟，存起來下次就能直接套用。</div>
     <div id="template-list" style="margin-bottom:18px"></div>
-    <div style="font-size:13px;color:var(--text-sub);margin-bottom:8px" id="template-form-title">新增範本</div>
-    <input class="setting-input" style="width:100%;margin-bottom:10px;font-size:15px;padding:13px 15px" id="template-name-input" placeholder="範本名稱，例如：教科書採購流程">
-    <textarea class="note-textarea" style="min-height:200px;margin-bottom:12px" id="template-steps-input" placeholder="每行一個步驟&#10;例如：&#10;確認書單&#10;發文詢價&#10;比價與簽核&#10;下單訂購"></textarea>
+    <div class="field-label" id="template-form-title">新增範本</div>
+    <input class="setting-input field-wide" id="template-name-input" placeholder="範本名稱，例如：教科書採購流程">
+    <textarea class="note-textarea steps" id="template-steps-input" placeholder="每行一個步驟&#10;例如：&#10;確認書單&#10;發文詢價&#10;比價與簽核&#10;下單訂購"></textarea>
     <div class="note-modal-actions">
       <button class="note-save-btn" onclick="saveTemplate()">儲存範本</button>
       <button class="note-delete-btn" id="template-cancel-edit-btn" style="display:none" onclick="cancelTemplateEdit()">取消編輯</button>
@@ -550,13 +552,13 @@ body {
       <div class="overlay-title">開始新的檢查清單</div>
       <button class="overlay-close" id="instance-modal-close">✕</button>
     </div>
-    <div style="margin-top:12px">
-      <div style="font-size:13px;color:var(--text-sub);margin-bottom:8px">套用範本</div>
+    <div class="sheet-body">
+      <div class="field-label">套用範本</div>
       <select class="select-field" id="instance-template-select" onchange="onInstanceTemplateChange()"></select>
-      <input class="setting-input" style="width:100%;margin-bottom:16px;font-size:15px;padding:13px 15px" id="instance-title-input" placeholder="這次案件的名稱">
+      <input class="setting-input field-wide" id="instance-title-input" placeholder="這次案件的名稱">
       <div id="instance-adhoc-wrap" style="display:none">
-        <div style="font-size:13px;color:var(--text-sub);margin-bottom:8px">每行一個步驟</div>
-        <textarea class="note-textarea" style="min-height:200px;margin-bottom:16px" id="instance-adhoc-steps" placeholder="這次要做的步驟…"></textarea>
+        <div class="field-label">每行一個步驟</div>
+        <textarea class="note-textarea steps" id="instance-adhoc-steps" placeholder="這次要做的步驟…"></textarea>
       </div>
       <div class="note-modal-actions">
         <button class="note-save-btn" onclick="createInstance()">開始</button>
@@ -576,7 +578,7 @@ body {
       <div class="progress-fill" id="runner-progress-fill" style="width:0%"></div>
     </div>
     <div class="progress-text" id="runner-progress-text">0/0</div>
-    <div id="runner-steps" style="margin-top:12px"></div>
+    <div id="runner-steps" class="sheet-body"></div>
     <div class="note-modal-actions" style="margin-top:16px">
       <button class="note-delete-btn" onclick="deleteInstance()">刪除這份清單</button>
     </div>
@@ -590,7 +592,6 @@ body {
 // ── STATE ──
 let state = {
   name:"", theme:"light",
-  checkinDates:[],
   notes:[],
   cases:[],         // [{id,title,org,note,lane,enteredAt,createdAt}]
   checklistTemplates:[],   // [{id,name,steps:[{id,text}]}]
@@ -676,10 +677,10 @@ function setTheme(t){
 
 // ── CASE BOARD (候辦) ──
 const LANES = [
-  { key:'waiting_other',   name:'等待對方', icon:'📨', color:'var(--lane-other)',   bg:'var(--lane-other-bg)',   empty:'目前沒有等別人回覆的案子' },
-  { key:'waiting_process', name:'跑流程中', icon:'📋', color:'var(--lane-process)', bg:'var(--lane-process-bg)', empty:'目前沒有卡在簽核流程裡的案子' },
-  { key:'my_turn',         name:'輪到我了', icon:'✋', color:'var(--lane-turn)',    bg:'var(--lane-turn-bg)',    empty:'目前沒有等你動手的案子' },
-  { key:'done',            name:'已結案',   icon:'✓',  color:'var(--lane-done)',    bg:'var(--lane-done-bg)',    empty:'還沒有結案的紀錄' },
+  { key:'waiting_other',   name:'等待對方', color:'var(--lane-other)',   bg:'var(--lane-other-bg)',   empty:'目前沒有等別人回覆的案子' },
+  { key:'waiting_process', name:'跑流程中', color:'var(--lane-process)', bg:'var(--lane-process-bg)', empty:'目前沒有卡在簽核流程裡的案子' },
+  { key:'my_turn',         name:'輪到我了', color:'var(--lane-turn)',    bg:'var(--lane-turn-bg)',    empty:'目前沒有等你動手的案子' },
+  { key:'done',            name:'已結案',   color:'var(--lane-done)',    bg:'var(--lane-done-bg)',    empty:'還沒有結案的紀錄' },
 ];
 function renderCaseBoard(){
   const board=document.getElementById("case-board");
@@ -687,11 +688,10 @@ function renderCaseBoard(){
     const items=state.cases.filter(c=>c.lane===lane.key).sort((a,b)=>b.enteredAt-a.enteredAt);
     return `<div class="case-lane">
       <div class="lane-head" style="background:${lane.bg}">
-        <div class="lane-dot" style="background:${lane.color}"></div>
-        <div class="lane-name">${lane.icon} ${lane.name}</div>
+        <div class="lane-name">${lane.name}</div>
         <div class="lane-count">${items.length}</div>
       </div>
-      <div>${items.length ? items.map(c=>caseCardHtml(c,lane)).join("") : `<div class="empty-state" style="padding:24px 12px"><div class="empty-state-icon" style="font-size:26px">${lane.icon}</div>${lane.empty}</div>`}</div>
+      <div>${items.length ? items.map(c=>caseCardHtml(c,lane)).join("") : `<div class="empty-state">${lane.empty}</div>`}</div>
     </div>`;
   }).join("");
 }
@@ -699,10 +699,10 @@ function caseCardHtml(c, lane){
   if(lane.key==="done"){
     const d=new Date(c.enteredAt);
     const dateStr=`${String(d.getMonth()+1).padStart(2,"0")}.${String(d.getDate()).padStart(2,"0")}`;
-    return `<div class="case-card" style="opacity:0.75" onclick="openCaseModal('${c.id}')">
+    return `<div class="case-card done" onclick="openCaseModal('${c.id}')">
       <div class="case-title">${esc(c.title)}</div>
       ${c.org?`<div class="case-org">${esc(c.org)}</div>`:""}
-      <div class="case-foot"><span class="wait-label">完成於 ${dateStr}</span><span style="color:var(--lane-done)">✓</span></div>
+      <div class="case-foot"><span class="wait-label">完成於 ${dateStr}</span><span class="done-mark">✓</span></div>
     </div>`;
   }
   return `<div class="case-card" onclick="openCaseModal('${c.id}')">
@@ -713,7 +713,7 @@ function caseCardHtml(c, lane){
 }
 function renderLaneSelect(selectedKey){
   document.getElementById("lane-select").innerHTML=LANES.map(l=>`<div class="lane-opt ${l.key===selectedKey?"selected":""}"
-    style="--opt-color:${l.color};--opt-bg:${l.bg}" data-lane="${l.key}" onclick="pickLane('${l.key}')">${l.icon} ${l.name}</div>`).join("");
+    style="--opt-color:${l.color};--opt-bg:${l.bg}" data-lane="${l.key}" onclick="pickLane('${l.key}')">${l.name}</div>`).join("");
   document.getElementById("lane-select").dataset.selected=selectedKey;
 }
 function pickLane(key){
@@ -941,12 +941,12 @@ function renderNotes(){
   const hintEl=document.getElementById("diary-hint");
   const query=(document.getElementById("diary-search")||{}).value||"";
   if(hintEl) hintEl.style.display=state.notes.length?"none":"block";
-  if(!state.notes.length){ wall.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-icon">📓</div>想寫就寫，不想寫也沒關係</div>`; return; }
+  if(!state.notes.length){ wall.innerHTML=`<div class="empty-state"><div class="empty-state-icon">📓</div>想寫就寫，不想寫也沒關係</div>`; return; }
   let pool=[...state.notes];
   if(query) pool=pool.filter(n=>n.text.includes(query));
   if(starFilterOn) pool=pool.filter(n=>n.starred);
   pool.sort((a,b)=>b.id-a.id);
-  if(!pool.length){ wall.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-icon">${starFilterOn?"★":"🔍"}</div>${starFilterOn?"還沒有加星號的便條":"沒有找到符合的便條"}</div>`; return; }
+  if(!pool.length){ wall.innerHTML=`<div class="empty-state"><div class="empty-state-icon">${starFilterOn?"★":"🔍"}</div>${starFilterOn?"還沒有加星號的便條":"沒有找到符合的便條"}</div>`; return; }
   wall.innerHTML=pool.map(n=>noteCardHtml(n)).join("");
 }
 function openNoteModal(id){
@@ -1022,12 +1022,11 @@ function showConfirm(msg, onConfirm){
   if(existing) existing.remove();
   const el = document.createElement("div");
   el.id = "confirm-overlay";
-  el.style.cssText = "position:fixed;inset:0;z-index:900;background:rgba(0,0,0,0.45);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:32px";
-  el.innerHTML = `<div style="background:var(--surface);border-radius:20px;padding:32px 28px;max-width:300px;width:100%;text-align:center">
-    <div style="font-size:15px;color:var(--text-main);line-height:1.8;margin-bottom:24px">${msg}</div>
-    <div style="display:flex;gap:10px;justify-content:center">
-      <button onclick="document.getElementById('confirm-overlay').remove()" style="flex:1;padding:12px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface2);font-size:14px;font-family:inherit;color:var(--text-sub);cursor:pointer">取消</button>
-      <button id="confirm-ok" style="flex:1;padding:12px;border-radius:12px;border:none;background:#c4807a;color:white;font-size:14px;font-family:inherit;cursor:pointer">確定</button>
+  el.innerHTML = `<div class="confirm-box">
+    <div class="confirm-msg">${msg}</div>
+    <div class="confirm-actions">
+      <button class="confirm-cancel" onclick="document.getElementById('confirm-overlay').remove()">取消</button>
+      <button class="confirm-ok" id="confirm-ok">確定</button>
     </div>
   </div>`;
   document.body.appendChild(el);
