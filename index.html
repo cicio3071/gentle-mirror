@@ -600,18 +600,31 @@ let state = {
 function getTW(d){ return new Date(d.getTime()+8*3600000); }
 function todayStr(){ return getTW(new Date()).toISOString().slice(0,10); }
 
+const BROKEN_KEY="gm_v3_broken";
+let loadWarning="", saveBlocked=false;
+function getBroken(){ try{ return localStorage.getItem(BROKEN_KEY); }catch(e){ return null; } }
 function loadState(){
+  let raw=null;
   try{
-    const s=JSON.parse(localStorage.getItem("gm_v3")||"{}");
+    raw=localStorage.getItem("gm_v3");
+    const s=JSON.parse(raw||"{}");
+    if(!s||typeof s!=="object"||["notes","cases","checklistTemplates","checklistInstances"].some(k=>s[k]&&!Array.isArray(s[k]))) throw new Error("資料格式不正確");
     Object.assign(state,s);
+    if(!state.notes) state.notes=[];
     if(!state.cases) state.cases=[];
     if(!state.checklistTemplates) state.checklistTemplates=[];
     if(!state.checklistInstances) state.checklistInstances=[];
-  }catch(e){}
+  }catch(e){
+    if(!raw) return;
+    // 讀不出來時先把原始內容另存一份，避免之後存檔時被蓋掉（按「匯出」會一起帶出來）
+    try{ localStorage.setItem(BROKEN_KEY,raw); loadWarning="工作櫃的資料讀取異常，畫面會先變成空白。\n原始內容已另外保留，請進入後到「設定」按「匯出」，把檔案留好再處理。"; }
+    catch(e2){ saveBlocked=true; loadWarning="工作櫃的資料讀取異常，原始內容也無法另外備份。\n為了不蓋掉它，這次開啟期間不會存檔，請先不要清除瀏覽器資料。"; }
+  }
 }
+// 存成功回傳 true；失敗時由這裡提示，呼叫的地方就不要再顯示「成功」
 function saveState(){
-  try{ localStorage.setItem("gm_v3",JSON.stringify(state)); }
-  catch(e){ showToast("⚠️ 儲存失敗，可能是空間不足"); }
+  try{ if(saveBlocked) throw new Error("暫停存檔"); localStorage.setItem("gm_v3",JSON.stringify(state)); return true; }
+  catch(e){ showToast("⚠️ 沒有存成功，先別關掉這一頁",5000); return false; }
 }
 
 // ── WELCOME ──
@@ -744,12 +757,12 @@ function saveCase(){
   } else {
     state.cases.push({id:String(now)+Math.random().toString(36).slice(2,6), title, org, note, lane, enteredAt:now, createdAt:now});
   }
-  saveState(); closeCaseModal(); renderCaseBoard(); showToast("儲存了 ✨");
+  const ok=saveState(); closeCaseModal(); renderCaseBoard(); if(ok) showToast("儲存了 ✨");
 }
 function deleteCase(){
   if(!editingCaseId) return;
   state.cases=state.cases.filter(x=>x.id!==editingCaseId);
-  saveState(); closeCaseModal(); renderCaseBoard(); showToast("已刪除");
+  const ok=saveState(); closeCaseModal(); renderCaseBoard(); if(ok) showToast("已刪除");
 }
 
 // ── CHECKLIST TEMPLATES & INSTANCES (清單) ──
@@ -814,7 +827,7 @@ function createInstance(){
   }
   const inst={ id:String(Date.now())+Math.random().toString(36).slice(2,6), title, templateName, steps, createdAt:new Date().toISOString(), completedAt:null };
   state.checklistInstances.push(inst);
-  saveState(); closeInstanceModal(); renderInstanceList(); showToast("清單開始了 🌿");
+  const ok=saveState(); closeInstanceModal(); renderInstanceList(); if(ok) showToast("清單開始了 🌿");
 }
 function openRunnerModal(id){
   activeInstanceId=id;
@@ -850,7 +863,7 @@ function toggleStep(stepId){
 function deleteInstance(){
   if(!activeInstanceId) return;
   state.checklistInstances=state.checklistInstances.filter(x=>x.id!==activeInstanceId);
-  saveState(); closeRunnerModal(); renderInstanceList(); showToast("已刪除");
+  const ok=saveState(); closeRunnerModal(); renderInstanceList(); if(ok) showToast("已刪除");
 }
 
 // ── TEMPLATE MANAGER ──
@@ -899,11 +912,11 @@ function saveTemplate(){
   } else {
     state.checklistTemplates.push({ id:String(Date.now())+Math.random().toString(36).slice(2,6), name, steps:raw.map((text,idx)=>({id:"t"+idx+"_"+Date.now(), text})) });
   }
-  saveState(); cancelTemplateEdit(); renderTemplateList(); populateTemplateSelect(); showToast("範本存好了 🌿");
+  const ok=saveState(); cancelTemplateEdit(); renderTemplateList(); populateTemplateSelect(); if(ok) showToast("範本存好了 🌿");
 }
 function deleteTemplate(id){
   state.checklistTemplates=state.checklistTemplates.filter(x=>x.id!==id);
-  saveState(); renderTemplateList(); populateTemplateSelect(); showToast("已刪除");
+  const ok=saveState(); renderTemplateList(); populateTemplateSelect(); if(ok) showToast("已刪除");
 }
 
 // ── DIARY ──
@@ -952,20 +965,20 @@ function saveNote(){
   if(!text){ showToast("寫點什麼吧 🌸"); return; }
   if(editingNoteId){ const n=state.notes.find(x=>x.id==editingNoteId); if(n) n.text=text; }
   else state.notes.push({id:Date.now(),date:todayStr(),text,starred:false});
-  saveState(); closeNoteModal(); renderNotes(); showToast("儲存了 ✨");
+  const ok=saveState(); closeNoteModal(); renderNotes(); if(ok) showToast("儲存了 ✨");
 }
 function deleteNote(){
   if(!editingNoteId) return;
   state.notes=state.notes.filter(x=>x.id!=editingNoteId);
-  saveState(); closeNoteModal(); renderNotes(); showToast("已刪除");
+  const ok=saveState(); closeNoteModal(); renderNotes(); if(ok) showToast("已刪除");
 }
 function toggleStar(id){ const n=state.notes.find(x=>x.id==id); if(n){n.starred=!n.starred;saveState();renderNotes();} }
 
 // ── SETTINGS ──
-function saveName(v){ state.name=(v.trim()||state.name); saveState(); document.getElementById("top-greeting").textContent=state.name+"，你好"; showToast("名字更新了 🌸"); }
-function exportData(tag=""){ const b=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=`gentle-mirror-${tag}${todayStr()}.json`; a.click(); showToast("已下載備份檔案"); }
+function saveName(v){ state.name=(v.trim()||state.name); const ok=saveState(); document.getElementById("top-greeting").textContent=state.name+"，你好"; if(ok) showToast("名字更新了 🌸"); }
+function exportData(tag=""){ const b=new Blob([JSON.stringify(getBroken()?{...state,broken:getBroken()}:state,null,2)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=`gentle-mirror-${tag}${todayStr()}.json`; a.click(); showToast("已下載備份檔案"); }
 // 匯入、清除前先下載目前的資料；等使用者確認存好了，才真的動手
-function hasData(){ return [state.notes,state.cases,state.checklistTemplates,state.checklistInstances].some(a=>a&&a.length); }
+function hasData(){ return !!getBroken()||[state.notes,state.cases,state.checklistTemplates,state.checklistInstances].some(a=>a&&a.length); }
 function backupThen(verb, action){
   if(!hasData()){ showConfirm(`確定要${verb}嗎？`, action); return; }
   showConfirm(`${verb}前會先下載一份目前的資料當備份，要繼續嗎？`, ()=>{
@@ -989,18 +1002,19 @@ function importData(e){
     try{ d=JSON.parse(ev.target.result); }catch{ d=null; }
     if(!isBackup(d)){ showToast("這不是工作櫃的備份檔，請確認"); return; }
     backupThen("匯入", ()=>{
+      delete d.broken;
       Object.assign(state,d);
       if(!state.cases) state.cases=[];
       if(!state.checklistTemplates) state.checklistTemplates=[];
       if(!state.checklistInstances) state.checklistInstances=[];
-      saveState(); showToast("資料還原成功"); initApp(); renderNotes();
+      const ok=saveState(); if(ok) showToast("資料還原成功"); initApp(); renderNotes();
     });
   };
   r.readAsText(f); e.target.value="";
 }
 function clearData(){
   backupThen("清除", ()=>{
-    localStorage.removeItem("gm_v3"); location.reload();
+    localStorage.removeItem("gm_v3"); localStorage.removeItem(BROKEN_KEY); location.reload();
   });
 }
 function showConfirm(msg, onConfirm){
@@ -1031,7 +1045,7 @@ function switchTab(name,btn){
 
 // ── UTILS ──
 function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>"); }
-function showToast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2200); }
+function showToast(msg,ms=2200){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._timer); t._timer=setTimeout(()=>t.classList.remove("show"),ms); }
 function confetti(){
   const wrap=document.getElementById("confetti-wrap"), cols=["#e8a87c","#a8c5b0","#b8a4d4","#f2c4c4","#f0c060","#a8d4e8"];
   for(let i=0;i<32;i++){
@@ -1046,6 +1060,7 @@ function confetti(){
 // ── BOOT ──
 loadState();
 if(state.name){ document.getElementById("welcome-screen").style.display="none"; document.getElementById("app").style.display="flex"; initApp(); }
+if(loadWarning) setTimeout(()=>alert(loadWarning),100);
 </script>
 </body>
 </html>
