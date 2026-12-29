@@ -1,1065 +1,714 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-theme="light">
+<html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="description" content="工作櫃 · 候辦、清單、便條與常用工具的個人工作台">
+<meta name="description" content="工作櫃">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="工作櫃">
-<meta name="theme-color" content="#fdf8f4" id="theme-color-meta">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23fef4ec'/%3E%3Cellipse cx='32' cy='30' rx='14' ry='18' fill='none' stroke='%23e8a87c' stroke-width='3.5'/%3E%3Cline x1='32' y1='48' x2='32' y2='54' stroke='%23e8a87c' stroke-width='3' stroke-linecap='round'/%3E%3Cellipse cx='32' cy='28' rx='6' ry='8' fill='%23e8a87c' opacity='0.25'/%3E%3C/svg%3E">
-<title>工作櫃 · 個人工作台</title>
+<meta name="theme-color" content="#f6f8f8">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='6' width='48' height='52' rx='5' fill='%232c4f73'/%3E%3Cpath d='M14 13h36v18H14zM14 35h36v17H14z' fill='%23f6f8f8'/%3E%3Cpath d='M26 21h12M26 43h12' stroke='%232c4f73' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>工作櫃</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC&family=Noto+Sans+TC:wght@400;500&family=Noto+Serif+TC:wght@600&display=swap">
 <style>
-  /* Emoji fallback patch：修復 Windows 更新後 emoji 顯示為方框的問題。
-     只針對 emoji 的 unicode 範圍掛載系統 emoji 字型，不影響其他文字。 */
-  @font-face {
-    font-family: 'Noto Sans TC';
-    src: local('Segoe UI Emoji'), local('Noto Color Emoji'), local('Apple Color Emoji');
-    unicode-range: U+1F300-1FAFF, U+2600-27BF, U+2B00-2BFF, U+1F1E6-1F1FF, U+200D, U+FE0F, U+2934-2935, U+3030, U+303D, U+3297, U+3299;
-  }
-  @font-face {
-    font-family: 'Nunito';
-    src: local('Segoe UI Emoji'), local('Noto Color Emoji'), local('Apple Color Emoji');
-    unicode-range: U+1F300-1FAFF, U+2600-27BF, U+2B00-2BFF, U+1F1E6-1F1FF, U+200D, U+FE0F, U+2934-2935, U+3030, U+303D, U+3297, U+3299;
-  }
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500&family=Nunito:wght@300;400;600&display=swap');
+/* Windows 上 emoji 會變成方框，指定用系統的 emoji 字型 */
+@font-face {
+  font-family: 'Emoji';
+  src: local('Segoe UI Emoji'), local('Apple Color Emoji'), local('Noto Color Emoji');
+  unicode-range: U+1F000-1FAFF, U+2600-27BF, U+2B00-2BFF, U+200D, U+FE0F;
+}
+:root {
+  --bg: #f6f8f8; --paper: #fff; --ink: #1f2d3a; --sub: #566774; --mid: #40515e;
+  --line: #d5dee3; --line-soft: #e3e9ec; --line-strong: #b9c7cf;
+  --main: #2c4f73; --main-dark: #1b3652; --warn: #a0441f;
+  --sans: Emoji, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --serif: Emoji, 'Noto Serif TC', 'Songti TC', serif;
+  --hand: Emoji, 'LXGW WenKai TC', 'Noto Sans TC', 'PingFang TC', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scrollbar-width: thin; scrollbar-color: #9db1bf transparent; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); }
+textarea { scrollbar-width: thin; scrollbar-color: #9db1bf transparent; }
+h1, h2, p, ol, ul { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--main); }
+input::placeholder, textarea::placeholder { color: #647581; opacity: 1; }
+:focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-/* ── THEMES ── */
-:root, [data-theme="light"] {
-  --bg: #fdf8f4; --surface: #ffffff; --surface2: #fef4ec;
-  --border: #f0e6da; --text-main: #3d2e24; --text-sub: #9c7e6e;
-  --text-light: #c4a99a; --accent1: #e8a87c; --accent2: #a8c5b0;
-  --accent3: #b8a4d4; --accent4: #f2c4c4; --star: #f0c060;
-  --nav-bg: rgba(255,255,255,0.92); --shadow-card: 0 2px 12px rgba(180,130,100,0.10);
-  --lane-other: #8fa8c2; --lane-other-bg: #eef3f7;
-  --lane-process: #c99a4e; --lane-process-bg: #faf2e2;
-  --lane-turn: #d97c5f; --lane-turn-bg: #fcece6;
-  --lane-done: #8fb59c; --lane-done-bg: #eef5f0;
-}
-[data-theme="dark"] {
-  --bg: #1c1f26; --surface: #252930; --surface2: #2d323c;
-  --border: #363c48; --text-main: #e8eaf0; --text-sub: #9098aa;
-  --text-light: #5a6070; --accent1: #e8a87c; --accent2: #7ab898;
-  --accent3: #a094cc; --accent4: #c49494; --star: #d4a840;
-  --nav-bg: rgba(28,31,38,0.96); --shadow-card: 0 2px 16px rgba(0,0,0,0.35);
-  --lane-other: #8fa8c2; --lane-other-bg: #232a33;
-  --lane-process: #d4a860; --lane-process-bg: #2c2822;
-  --lane-turn: #e0937a; --lane-turn-bg: #2e2420;
-  --lane-done: #8fb59c; --lane-done-bg: #202823;
-}
+/* ── 版面 ── */
+.wrap { max-width: 1120px; margin: 0 auto; padding: 28px 32px 72px; }
+.top { display: flex; align-items: center; gap: 40px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.top h1 { font: 600 26px/1.3 var(--serif); letter-spacing: .06em; }
+.top nav { display: flex; gap: 8px; }
+.top nav a { display: flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 6px; color: #4d5f6d; text-decoration: none; }
+.top nav a:hover { background: #e8eef1; }
+.top nav a[aria-current] { background: var(--main); color: #fff; font-weight: 500; }
+#today { margin-left: auto; color: var(--sub); font-size: 15px; }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html { background: var(--bg); transition: background 0.4s; height: 100%; }
-body {
-  font-family: 'Noto Sans TC','Nunito',sans-serif;
-  background: var(--bg); color: var(--text-main);
-  height: 100%; height: 100dvh; overflow: hidden;
-  transition: background 0.4s, color 0.4s;
-}
-@media (min-width: 768px) {
-  body { overflow: hidden; height: 100%; height: 100dvh; }
-  html { height: 100%; }
-}
+/* ── 共用零件 ── */
+.btn { height: 44px; padding: 0 18px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--paper); color: var(--main); font-size: 15px; white-space: nowrap; }
+.btn:hover { border-color: var(--main); }
+.btn.solid { border-color: var(--main); background: var(--main); color: #fff; font-weight: 500; }
+.btn.solid:hover { background: var(--main-dark); }
+.btn.plain { padding: 0 6px; border: 0; background: none; }
+.btn.plain:hover { text-decoration: underline; text-underline-offset: 4px; }
+.btn.danger { color: var(--warn); }
+.box { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; }
+.box > * + *, .box > ol > li + li { border-top: 1px solid var(--line-soft); }
+.field { width: 100%; padding: 9px 12px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--paper); font-size: 16px; line-height: 1.5; resize: none; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 40px 0 14px; }
+.head:first-child { margin-top: 26px; }
+.head h2, .done summary { font: 600 20px/1.4 var(--serif); letter-spacing: .04em; }
+.empty { padding: 20px; color: var(--sub); }
+.sub { color: var(--sub); font-size: 15px; }
+.warn { color: var(--warn); }
 
-/* ── WELCOME ── */
-#welcome-screen {
-  position: fixed; inset: 0; z-index: 999;
-  background: var(--bg); display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
-  padding: 40px 32px; text-align: center; transition: opacity 0.6s ease;
-}
-#welcome-screen.hide { opacity: 0; pointer-events: none; }
-.welcome-inner { width: 100%; max-width: 420px; }
-.welcome-illus { font-size: 64px; margin-bottom: 24px; animation: float 3s ease-in-out infinite; }
-@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
-.welcome-title { font-size: 26px; font-weight: 500; margin-bottom: 12px; line-height: 1.5; }
-.welcome-sub { font-size: 15px; color: var(--text-sub); line-height: 1.9; margin-bottom: 36px; }
-.welcome-input-wrap { width: 100%; margin-bottom: 20px; }
-.welcome-input-wrap label { display: block; font-size: 13px; color: var(--text-sub); margin-bottom: 8px; text-align: left; }
-.welcome-input {
-  width: 100%; padding: 14px 18px; border: 2px solid var(--border); border-radius: 12px;
-  background: var(--surface); font-size: 16px; font-family: inherit;
-  color: var(--text-main); outline: none; transition: border-color 0.2s, background 0.4s;
-}
-.welcome-input:focus { border-color: var(--accent1); }
-.welcome-btn {
-  width: 100%; padding: 16px;
-  background: linear-gradient(135deg,var(--accent1),#d4897a);
-  color: white; border: none; border-radius: 12px;
-  font-size: 16px; font-family: inherit; font-weight: 500;
-  cursor: pointer; transition: transform 0.15s, opacity 0.15s;
-}
-.welcome-btn:active { transform: scale(0.97); opacity: 0.9; }
+/* ── 首頁 ── */
+.tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+.tools a { display: flex; align-items: center; justify-content: space-between; min-height: 60px; padding: 0 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; color: var(--ink); font-weight: 500; text-decoration: none; }
+.tools a:hover { border-color: var(--main); }
+.tools svg { flex: none; color: var(--main); }
+.write { display: flex; gap: 12px; margin-top: 36px; align-items: flex-start; }
+.compose { flex: 3; display: flex; align-items: flex-end; min-width: 0; background: var(--paper); border: 1px solid var(--line-strong); border-radius: 6px; }
+.compose:focus-within { border-color: var(--main); box-shadow: 0 0 0 1px var(--main); }
+.compose textarea { flex: 1; min-width: 0; min-height: 52px; padding: 13px 18px; border: 0; outline: 0; background: none; resize: none; }
+.compose .btn { flex: none; margin: 4px; border-radius: 4px; }
+#find { flex: 1; min-width: 0; height: 54px; padding: 0 16px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); -webkit-appearance: none; appearance: none; }
+#notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 34px 26px; margin-top: 38px; }
+#notes .empty { grid-column: 1 / -1; padding: 0; }
+.note { position: relative; display: flex; flex-direction: column; min-height: 132px; padding: 26px 20px 8px; background: var(--c); transform: rotate(var(--tilt)); box-shadow: 0 1px 2px rgba(31,45,58,.12), 0 6px 14px rgba(31,45,58,.08); font-family: var(--hand); transition: transform .15s ease; }
+.note::before { content: ''; position: absolute; left: 50%; top: -10px; width: 74px; height: 22px; margin-left: -37px; transform: rotate(var(--tape-tilt)); background: var(--tape); opacity: .85; }
+.note-text { flex: 1; width: 100%; padding: 0; border: 0; background: none; text-align: left; font-family: inherit; font-size: 19px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.note-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; color: #4f5a5f; font-size: 15px; }
+.star { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -12px; border: 0; background: none; color: #6d7a80; }
+.star[aria-pressed=true] { color: #96660b; }
+.star[aria-pressed=true] path { fill: currentColor; }
+.note.editing { transform: none; z-index: 1; padding-bottom: 14px; }
+.note.editing .field { flex: 1; min-height: 110px; background: rgba(255,255,255,.75); font-family: inherit; font-size: 19px; line-height: 1.55; }
+.note.editing .note-foot { margin-top: 10px; font-family: var(--sans); }
 
-/* ── LAYOUT ── */
-#app { display: flex; flex-direction: column; height: 100%; height: 100dvh; }
-.app-shell { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
-.top-bar { padding: 20px 24px 8px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
-.top-greeting { font-size: 18px; font-weight: 500; }
-.top-date { font-size: 13px; color: var(--text-sub); margin-top: 2px; }
-.tab-content { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 20px calc(88px + env(safe-area-inset-bottom)); }
-.tab-pane { display: none; animation: fadeIn 0.35s ease; }
-.tab-pane.active { display: block; }
-@keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+/* ── 清單 ── */
+.run { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 24px; padding: 15px 20px; color: var(--ink); text-decoration: none; }
+.run:hover, .tpl:hover { background: #f8fafb; }
+.run strong { font-weight: 500; font-size: 17px; overflow-wrap: anywhere; }
+.run .sub { text-align: right; }
+.run .now { color: var(--mid); overflow-wrap: anywhere; }
+.tpl { position: relative; display: flex; align-items: center; gap: 20px; min-height: 68px; padding: 10px 12px 10px 20px; }
+.tpl .mon { flex: none; width: 92px; color: var(--main); font: 600 18px/1.4 var(--serif); }
+.tpl .mon.none { color: var(--sub); font: 400 15px/1.4 var(--sans); }
+.tpl .name { flex: 1; min-width: 0; color: var(--ink); font-weight: 500; font-size: 17px; text-decoration: none; overflow-wrap: anywhere; }
+.tpl .name::after { content: ''; position: absolute; inset: 0; }
+.tpl .name .sub { margin-left: 12px; font-weight: 400; }
+.tpl .btn { position: relative; display: inline-flex; align-items: center; text-decoration: none; }
+.done { margin-top: 32px; }
+.done summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; }
+.done summary::-webkit-details-marker { display: none; }
+.done summary::before { content: ''; width: 8px; height: 8px; margin: 0 12px 0 3px; border: solid var(--main); border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .15s ease; }
+.done[open] summary::before { transform: rotate(45deg); }
+.done .box { margin-top: 8px; }
 
-/* ── BOTTOM NAV ── */
-.bottom-nav {
-  position: fixed; bottom: 0; left: 0; right: 0;
-  background: var(--nav-bg); backdrop-filter: blur(12px);
-  border-top: 1.5px solid var(--border);
-  display: flex; padding: 8px 0 max(8px, env(safe-area-inset-bottom));
-  transition: background 0.4s, border-color 0.4s; z-index: 100;
-}
-.nav-btn {
-  flex: 1; display: flex; flex-direction: column; align-items: center;
-  gap: 3px; padding: 6px 0; background: none; border: none; cursor: pointer;
-  color: var(--text-light); font-size: 11px; font-family: inherit; transition: color 0.2s;
-}
-.nav-btn .nav-icon { font-size: 22px; transition: transform 0.2s; }
-.nav-btn.active { color: var(--accent1); }
-.nav-btn.active .nav-icon { transform: scale(1.15); }
-.nav-brand { display: none; }
+/* ── 清單內頁、範本內頁 ── */
+.back { display: inline-flex; align-items: center; gap: 6px; height: 44px; margin-top: 12px; text-decoration: none; }
+.title { display: block; width: calc(100% + 20px); margin: 0 -10px; padding: 4px 10px; border: 1px solid transparent; border-radius: 6px; background: none; font: 600 28px/1.4 var(--serif); letter-spacing: .04em; resize: none; overflow: hidden; }
+.title:hover { border-color: var(--line); }
+.title:focus { border-color: var(--main); background: var(--paper); outline: 0; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; margin-top: 16px; align-items: start; }
+.side { display: grid; gap: 14px; }
+.panel { padding: 14px 18px 18px; }
+.panel .lab { display: flex; justify-content: space-between; margin-bottom: 8px; color: var(--sub); font-size: 15px; border: 0; }
+.panel .field { font-size: 17px; border: 1px solid var(--line-strong); }
+.steps-head { display: flex; gap: 12px; padding: 11px 68px 9px 20px; color: var(--sub); font-size: 15px; }
+.steps-head span:first-child { flex: 1; }
+.d { flex: none; width: 88px; color: var(--sub); font-size: 15px; white-space: nowrap; }
+.d.last { width: 118px; }
+.step { display: flex; align-items: flex-start; gap: 12px; padding: 4px 12px 4px 20px; }
+.step label, .step .words { flex: 1; min-width: 0; display: flex; gap: 14px; padding: 9px 0; font-size: 17px; overflow-wrap: anywhere; }
+.step label { cursor: pointer; }
+.step input[type=checkbox] { flex: none; width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--main); cursor: pointer; }
+.step .d { padding: 11px 0; }
+.step.ok .words-in { color: var(--sub); }
+.memo { display: block; margin-top: 2px; color: var(--mid); font-family: var(--hand); white-space: pre-wrap; }
+.pen { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 6px; background: none; color: #647581; }
+.pen:hover { background: #e8eef1; color: var(--main); }
+.edit { display: grid; gap: 10px; padding: 16px 20px; background: #f0f5f7; }
+.edit .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.edit .acts .solid { margin-left: auto; }
+.add { display: flex; gap: 8px; padding: 12px 12px 12px 20px; }
+.add .field { flex: 1; min-width: 0; height: 44px; }
+.months { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.months label { position: relative; display: grid; place-items: center; height: 44px; border: 1px solid var(--line); border-radius: 4px; font-size: 15px; cursor: pointer; }
+.months input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.months label:has(:checked) { border-color: var(--main); background: var(--main); color: #fff; }
+.months label:focus-within { outline: 2px solid var(--main); outline-offset: 2px; }
 
-/* ── TABLET ── */
-@media (min-width: 768px) {
-  #app { flex-direction: row; max-width: 900px; margin: 0 auto; height: 100%; height: 100dvh; align-items: stretch; }
-  .bottom-nav {
-    position: sticky; top: 0; left: 0; right: auto; bottom: auto;
-    width: 200px; height: 100vh; height: 100dvh; flex-direction: column;
-    border-top: none; border-right: 1.5px solid var(--border);
-    padding: 32px 0 max(24px, env(safe-area-inset-bottom));
-    justify-content: flex-start; gap: 4px; align-items: stretch; flex-shrink: 0;
-  }
-  .nav-btn { flex: none; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 13px 24px; font-size: 14px; border-radius: 12px; margin: 0 12px; }
-  .nav-btn .nav-icon { font-size: 20px; }
-  .nav-btn.active { background: var(--surface2); }
-  .nav-btn.active .nav-icon { transform: none; }
-  .nav-brand { display: flex; flex-direction: column; padding: 0 24px 24px; border-bottom: 1.5px solid var(--border); margin-bottom: 12px; }
-  .nav-brand-title { font-size: 16px; font-weight: 500; }
-  .app-shell { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; min-height: 0; }
-  .top-bar { padding: 28px 36px 10px; }
-  .top-greeting { font-size: 20px; }
-  .tab-content { padding: 16px 36px 40px; }
-  .card { align-self: start; }
-  .notes-wall { grid-template-columns: 1fr 1fr 1fr; }
-}
-/* ── DESKTOP ── */
-@media (min-width: 1024px) {
-  #app { max-width: 1200px; }
-  .bottom-nav { width: 220px; padding: 36px 0 max(28px, env(safe-area-inset-bottom)); }
-  .nav-btn { padding: 14px 28px; font-size: 15px; }
-  .nav-brand { padding: 0 28px 28px; }
-  .nav-brand-title { font-size: 17px; }
-  .top-bar { padding: 36px 48px 12px; }
-  .top-greeting { font-size: 22px; }
-  .top-date { font-size: 14px; }
-  .tab-content { padding: 20px 48px 48px; }
-  .notes-wall { grid-template-columns: 1fr 1fr 1fr; }
-}
+/* ── 設定 ── */
+.set { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 20px; }
+#p-set .box { margin-top: 26px; }
+#p-set > p { margin: 16px 0 0; }
 
-/* ── CARD ── */
-.card {
-  background: var(--surface); border-radius: 20px; border: 1.5px solid var(--border);
-  padding: 24px; margin-bottom: 16px; box-shadow: var(--shadow-card);
-  transition: background 0.4s, border-color 0.4s;
-}
-.card-title { font-size: 13px; color: var(--text-sub); letter-spacing: 0.05em; margin-bottom: 16px; text-transform: uppercase; }
+/* ── 確認視窗、提示 ── */
+dialog { width: min(360px, calc(100vw - 48px)); padding: 26px 24px 20px; border: 0; border-radius: 8px; background: var(--paper); color: var(--ink); box-shadow: 0 16px 48px rgba(31,45,58,.28); }
+dialog::backdrop { background: rgba(31,45,58,.42); }
+dialog p { white-space: pre-line; }
+dialog div { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+.btn.stop { border-color: var(--warn); background: var(--warn); color: #fff; }
+.btn.stop:hover { background: #82361a; }
+#toast { position: fixed; left: 50%; bottom: 32px; z-index: 5; max-width: calc(100vw - 32px); padding: 10px 20px; border-radius: 6px; background: var(--ink); color: #fff; font-size: 15px; opacity: 0; transform: translate(-50%, 6px); transition: opacity .2s, transform .2s; pointer-events: none; }
+#toast.on { opacity: 1; transform: translate(-50%, 0); }
 
-/* ── TOOL LINKS (工具) ── */
-.tool-list { display: flex; flex-direction: column; gap: 8px; }
-.tool-item {
-  display: flex; align-items: center; gap: 14px; padding: 13px 14px;
-  background: var(--surface2); border: 1.5px solid var(--border); border-radius: 14px;
-  text-decoration: none; color: inherit; transition: border-color 0.2s, transform 0.15s;
+/* ── 平板直放、手機 ── */
+@media (max-width: 860px) {
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  .side { display: contents; }
+  .side .panel { order: -1; }
+  .months { grid-template-columns: repeat(6, 1fr); }
 }
-.tool-item:hover { border-color: var(--accent1); }
-.tool-item:active { transform: scale(0.98); }
-.tool-icon {
-  width: 40px; height: 40px; border-radius: 11px; background: var(--surface);
-  border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center;
-  font-size: 19px; flex-shrink: 0;
+@media (max-width: 640px) {
+  .wrap { padding: 16px 16px calc(92px + env(safe-area-inset-bottom)); }
+  .top { gap: 12px; padding: 0; border: 0; align-items: baseline; }
+  .top h1 { font-size: 24px; }
+  .top nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; padding-bottom: env(safe-area-inset-bottom); background: var(--paper); border-top: 1px solid var(--line); }
+  .top nav a { justify-content: center; height: 58px; border-radius: 0; }
+  .top nav a[aria-current] { background: none; color: var(--main); box-shadow: inset 0 3px 0 var(--main); }
+  .tools { grid-template-columns: 1fr; gap: 0; margin-top: 14px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .tools a { min-height: 48px; padding: 0 16px; border: 0; border-radius: 0; }
+  .tools a + a { border-top: 1px solid var(--line-soft); }
+  .write { flex-direction: column; margin-top: 18px; gap: 10px; align-items: stretch; }
+  .compose, #find { flex: none; }
+  #find { height: 46px; }
+  #notes { grid-template-columns: 1fr; gap: 28px; margin: 30px 6px 0; }
+  .run { gap: 2px 14px; padding: 13px 16px; }
+  .tpl { flex-wrap: wrap; gap: 2px 12px; padding: 12px 12px 12px 16px; }
+  .tpl .mon { width: auto; }
+  .tpl .name { flex: 1 0 100%; order: -1; }
+  .tpl .last { flex: 1; }
+  .title { font-size: 23px; }
+  .cols { gap: 14px; margin-top: 8px; }
+  .steps-head { display: none; }
+  .step { gap: 6px; padding: 4px 6px 4px 16px; }
+  .step .d, .step .d.last { width: auto; }
+  .step .d.this:empty, .step .d.this:not(:empty) + .d { display: none; }
+  .step .d.last::before { content: '上次 '; }
+  .months { grid-template-columns: repeat(4, 1fr); }
+  #toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
 }
-.tool-text { flex: 1; min-width: 0; }
-.tool-name { font-size: 14.5px; font-weight: 500; color: var(--text-main); }
-.tool-arrow { font-size: 20px; color: var(--text-light); flex-shrink: 0; }
-
-/* ── CASE BOARD (候辦) ── */
-.case-board { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
-.case-lane { flex: 0 0 78vw; max-width: 300px; scroll-snap-align: start; min-width: 0; }
-@media (min-width: 768px) { .case-board { overflow-x: visible; } .case-lane { flex: 1 1 0; max-width: none; } }
-.lane-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; margin-bottom: 10px; }
-.lane-name { font-size: 13.5px; font-weight: 500; flex: 1; }
-.lane-count { font-size: 12px; color: var(--text-sub); }
-.case-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 14px 15px; margin-bottom: 10px; cursor: pointer; box-shadow: var(--shadow-card); transition: transform 0.15s, border-color 0.2s; }
-.case-card:active { transform: scale(0.98); }
-.case-title { font-size: 14.5px; font-weight: 500; line-height: 1.5; margin-bottom: 4px; }
-.case-org { font-size: 12px; color: var(--text-sub); margin-bottom: 8px; }
-.case-note { font-size: 12.5px; color: var(--text-sub); line-height: 1.6; margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.case-foot { display: flex; align-items: center; justify-content: space-between; }
-.wait-label { font-size: 11.5px; color: var(--text-light); }
-.lane-select { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 4px; }
-.lane-opt { padding: 13px 8px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface2); font-size: 13.5px; text-align: center; cursor: pointer; color: var(--text-sub); transition: all 0.15s; }
-@media (min-width: 768px) { .lane-select { grid-template-columns: repeat(4, 1fr); } }
-.lane-opt.selected { border-color: var(--opt-color); background: var(--opt-bg); color: var(--text-main); font-weight: 500; }
-
-/* ── CHECKLIST (清單) ── */
-.checklist-item { background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 12px; cursor: pointer; box-shadow: var(--shadow-card); transition: transform 0.15s; }
-.checklist-item:active { transform: scale(0.98); }
-.checklist-item-title { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
-.checklist-item-sub { font-size: 12px; color: var(--text-sub); margin-bottom: 10px; }
-.progress-track { height: 6px; border-radius: 4px; background: var(--surface2); overflow: hidden; }
-.progress-fill { height: 100%; background: linear-gradient(90deg,var(--accent1),var(--accent2)); border-radius: 4px; transition: width 0.3s; }
-.progress-text { font-size: 11.5px; color: var(--text-light); margin-top: 6px; text-align: right; }
-.checklist-item.done { opacity: 0.7; }
-.step-row { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1.5px solid var(--border); cursor: pointer; }
-.step-row:last-child { border-bottom: none; }
-.step-check { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; color: white; margin-top: 1px; transition: all 0.2s; }
-.step-check.checked { background: var(--accent2); border-color: var(--accent2); }
-.step-text { font-size: 14.5px; line-height: 1.6; flex: 1; }
-.step-text.checked { text-decoration: line-through; color: var(--text-sub); }
-.template-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: var(--surface2); border-radius: 12px; border: 1.5px solid var(--border); margin-bottom: 8px; }
-.template-item-name { font-size: 14px; }
-.template-item-sub { font-size: 11.5px; color: var(--text-sub); margin-top: 2px; }
-.template-item-actions { display: flex; gap: 6px; }
-.tpl-mini-btn { background: none; border: 1.5px solid var(--border); border-radius: 8px; padding: 5px 10px; font-size: 12px; color: var(--text-sub); font-family: inherit; cursor: pointer; }
-.select-field { width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 10px; background: var(--surface); font-size: 14.5px; font-family: inherit; color: var(--text-main); outline: none; margin-bottom: 16px; }
-.select-field:focus { border-color: var(--accent1); }
-
-/* ── DIARY ── */
-.diary-hint { font-size: 13px; color: var(--text-light); line-height: 1.8; text-align: center; padding: 4px 12px 14px; }
-.diary-add-btn {
-  width: 100%; padding: 16px; background: var(--surface2);
-  border: 2px dashed var(--border); border-radius: 12px; font-size: 15px;
-  color: var(--text-sub); font-family: inherit; cursor: pointer;
-  transition: all 0.2s; margin-bottom: 16px;
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-}
-.diary-add-btn:hover { border-color: var(--accent1); color: var(--accent1); }
-.diary-toolbar { display: flex; gap: 8px; margin-bottom: 16px; }
-.diary-search { flex: 1; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 20px; background: var(--surface); font-size: 13px; font-family: inherit; color: var(--text-main); outline: none; transition: border-color 0.2s, background 0.4s; }
-.diary-search:focus { border-color: var(--accent1); }
-.diary-search::placeholder { color: var(--text-light); }
-.diary-filter-btn { flex-shrink: 0; padding: 10px 16px; border: 1.5px solid var(--border); border-radius: 20px; background: var(--surface2); font-size: 13px; font-family: inherit; color: var(--text-sub); cursor: pointer; transition: all 0.2s; }
-.diary-filter-btn.active { border-color: var(--star); color: var(--star); background: var(--surface); }
-.notes-wall { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 14px; padding-top: 6px; min-height: 80px; }
-.note-card {
-  background: var(--surface); border-radius: 4px 4px 10px 10px; border: 1.5px solid var(--border);
-  padding: 20px 14px 16px; box-shadow: var(--shadow-card); position: relative;
-  animation: fadeIn 0.3s ease; cursor: pointer; transform: rotate(var(--tilt,0deg));
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.4s;
-}
-.note-card::before {
-  content: ''; position: absolute; top: -7px; left: 50%;
-  transform: translateX(-50%) rotate(-2deg); width: 38px; height: 14px;
-  background: var(--accent4); opacity: 0.55; border-radius: 2px; box-shadow: 0 1px 3px rgba(0,0,0,0.12);
-}
-.note-card:nth-child(3n+1)::before { background: var(--accent1); transform: translateX(-50%) rotate(-3deg); }
-.note-card:nth-child(3n+2)::before { background: var(--accent2); transform: translateX(-50%) rotate(2deg); }
-.note-card:nth-child(3n)::before { background: var(--accent3); transform: translateX(-50%) rotate(-1deg); }
-.note-card:active { transform: rotate(var(--tilt,0deg)) scale(0.96); box-shadow: 0 1px 4px rgba(180,130,100,0.08); }
-.note-card.starred { border-color: var(--star); background: var(--surface2); }
-.note-card.starred::before { background: var(--star); opacity: 0.7; }
-.note-date { font-size: 11px; color: var(--text-light); margin-bottom: 8px; }
-.note-time { font-size: 10px; color: var(--text-light); margin-left: 6px; }
-.note-text { font-size: 14px; line-height: 1.7; color: var(--text-main); word-break: break-all; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.note-star { position: absolute; top: 10px; right: 10px; font-size: 16px; color: var(--star); cursor: pointer; opacity: 0.35; transition: opacity 0.2s; }
-.note-card.starred .note-star { opacity: 1; }
-
-/* ── NOTE MODAL ── */
-.note-modal { position: fixed; inset: 0; z-index: 550; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); display: flex; align-items: flex-end; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
-.note-modal.open { opacity: 1; pointer-events: all; }
-.note-modal-inner { width: 100%; max-width: 480px; margin: 0 auto; background: var(--surface); border-radius: 24px 24px 0 0; padding: 24px 24px calc(40px + env(safe-area-inset-bottom)); max-height: 85vh; overflow-y: auto; transform: translateY(20px); transition: transform 0.3s, background 0.4s; }
-.note-modal.open .note-modal-inner { transform: translateY(0); }
-@media (min-width: 768px) {
-  .note-modal { align-items: center; padding: 24px; }
-  .note-modal-inner { border-radius: 24px; max-width: 560px; max-height: 88vh; padding: 32px 32px 36px; }
-}
-.note-modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-.note-modal-title { font-size: 15px; color: var(--text-sub); }
-.note-modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-light); }
-.note-textarea { width: 100%; min-height: 140px; border: 1.5px solid var(--border); border-radius: 12px; padding: 14px 16px; font-size: 15px; line-height: 1.8; font-family: inherit; color: var(--text-main); background: var(--bg); resize: vertical; outline: none; transition: border-color 0.2s, background 0.4s; }
-.note-textarea:focus { border-color: var(--accent1); }
-.note-modal-actions { display: flex; gap: 10px; margin-top: 14px; }
-.note-save-btn { flex: 1; padding: 13px; background: linear-gradient(135deg,var(--accent1),#d4897a); color: white; border: none; border-radius: 12px; font-size: 15px; font-family: inherit; cursor: pointer; }
-.note-save-btn:active { opacity: 0.85; }
-.note-delete-btn { padding: 13px 18px; background: none; border: 1.5px solid var(--border); border-radius: 12px; color: var(--text-sub); font-size: 15px; font-family: inherit; cursor: pointer; }
-
-/* ── SETTINGS ── */
-.setting-row { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; border-bottom: 1.5px solid var(--border); gap: 12px; }
-.setting-row:last-child { border-bottom: none; }
-.setting-label { font-size: 15px; }
-.setting-sub { font-size: 12px; color: var(--text-light); margin-top: 3px; }
-.setting-btn { flex-shrink: 0; padding: 9px 18px; border-radius: 20px; border: 1.5px solid var(--border); background: var(--surface2); font-size: 13px; font-family: inherit; color: var(--text-sub); cursor: pointer; transition: all 0.2s; }
-.setting-btn:hover { border-color: var(--accent1); color: var(--accent1); }
-.setting-input { border: 1.5px solid var(--border); border-radius: 10px; padding: 8px 14px; font-size: 14px; font-family: inherit; color: var(--text-main); background: var(--surface); outline: none; width: 130px; flex-shrink: 0; transition: border-color 0.2s, background 0.4s; }
-.setting-input:focus { border-color: var(--accent1); }
-.theme-toggle { display: flex; gap: 8px; flex-shrink: 0; }
-.theme-btn { padding: 8px 14px; border-radius: 20px; border: 1.5px solid var(--border); background: var(--surface2); font-size: 13px; font-family: inherit; cursor: pointer; color: var(--text-sub); transition: all 0.2s; }
-.theme-btn.active { border-color: var(--accent1); color: var(--accent1); background: var(--surface); }
-/* custom quotes in settings */
-.custom-quote-empty { font-size: 13px; color: var(--text-light); text-align: center; padding: 12px 0; }
-.setting-about { font-size: 13px; color: var(--text-light); line-height: 1.9; text-align: center; padding: 20px 0 4px; }
-
-/* ── OVERLAYS & UTILS ── */
-.toast { position: fixed; bottom: calc(76px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); background: var(--text-main); color: var(--bg); padding: 10px 22px; border-radius: 20px; font-size: 14px; z-index: 800; opacity: 0; transition: opacity 0.3s; white-space: nowrap; pointer-events: none; }
-@media (min-width: 768px) { .toast { bottom: 32px; } }
-.toast.show { opacity: 1; }
-.confetti-wrap { position: fixed; inset: 0; pointer-events: none; z-index: 700; }
-.confetti-piece { position: absolute; width: 8px; height: 8px; border-radius: 2px; animation: confettiFall 1.3s ease-in forwards; }
-@keyframes confettiFall { from{opacity:1;transform:translateY(-20px) rotate(0deg)} to{opacity:0;transform:translateY(100vh) rotate(720deg)} }
-.empty-state { text-align: center; padding: 40px 20px; color: var(--text-light); font-size: 14px; line-height: 1.9; }
-.empty-state-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.5; }
-/* ── OVERLAY (notebook + future sheets) ── */
-.overlay { position: fixed; inset: 0; z-index: 500; background: rgba(0,0,0,0.45); backdrop-filter: blur(4px); display: flex; align-items: flex-end; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
-.overlay.open { opacity: 1; pointer-events: all; }
-.overlay-sheet { width: 100%; max-width: 480px; margin: 0 auto; background: var(--surface); border-radius: 24px 24px 0 0; padding: 28px 24px calc(48px + env(safe-area-inset-bottom)); max-height: 85vh; overflow-y: auto; transform: translateY(20px); transition: transform 0.3s, background 0.4s; }
-.overlay.open .overlay-sheet { transform: translateY(0); }
-.overlay-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-.overlay-title { font-size: 17px; font-weight: 500; }
-.overlay-sub { font-size: 13px; color: var(--text-sub); margin-bottom: 16px; line-height: 1.8; }
-.overlay-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-light); padding: 0; }
-@media (min-width: 768px) {
-  .overlay { align-items: center; padding: 24px; }
-  .overlay-sheet { border-radius: 24px; max-width: 580px; max-height: 88vh; padding: 36px 36px 40px; }
-  .overlay-title { font-size: 19px; }
-  .overlay-sub { font-size: 14px; }
-}
-/* ── 表單與小零件 ── */
-.card-note { font-size: 13px; color: var(--text-sub); line-height: 1.8; margin-bottom: 14px; }
-.sheet-body { margin-top: 12px; }
-.field-label { font-size: 13px; color: var(--text-sub); margin-bottom: 8px; }
-.field-wide { width: 100%; margin-bottom: 16px; font-size: 15px; padding: 13px 15px; }
-.note-textarea.steps { min-height: 200px; margin-bottom: 16px; }
-.note-textarea.case-memo { min-height: 160px; margin: 4px 0 16px; }
-.setting-btn.danger, .setting-btn.danger:hover { color: #c4807a; border-color: #f0d4d4; }
-.case-card.done { opacity: 0.75; }
-.done-mark { color: var(--lane-done); }
-.case-lane .empty-state { padding: 24px 12px; }
-.notes-wall .empty-state { grid-column: 1 / -1; }
-
-/* ── 確認視窗 ── */
-#confirm-overlay { position: fixed; inset: 0; z-index: 900; background: rgba(0,0,0,0.45); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 32px; }
-.confirm-box { background: var(--surface); border-radius: 20px; padding: 32px 28px; max-width: 300px; width: 100%; text-align: center; }
-.confirm-msg { font-size: 15px; color: var(--text-main); line-height: 1.8; margin-bottom: 24px; }
-.confirm-actions { display: flex; gap: 10px; justify-content: center; }
-.confirm-actions button { flex: 1; padding: 12px; border-radius: 12px; font-size: 14px; font-family: inherit; cursor: pointer; }
-.confirm-cancel { border: 1.5px solid var(--border); background: var(--surface2); color: var(--text-sub); }
-.confirm-ok { border: none; background: #c4807a; color: white; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
+<div class="wrap">
+  <header class="top">
+    <h1>工作櫃</h1>
+    <nav aria-label="頁面">
+      <a href="#home">首頁</a>
+      <a href="#list">清單</a>
+      <a href="#set">設定</a>
+    </nav>
+    <span id="today"></span>
+  </header>
 
-<div id="welcome-screen">
-  <div class="welcome-inner">
-    <div class="welcome-illus">🗂️</div>
-    <h1 class="welcome-title">你好，這裡是工作櫃</h1>
-    <p class="welcome-sub">候辦、清單、便條，加上常用工具的捷徑<br>一個安靜、屬於你自己的工作角落</p>
-    <div class="welcome-input-wrap">
-      <label>你想讓我怎麼稱呼你？</label>
-      <input class="welcome-input" id="name-input" type="text" placeholder="你的名字或暱稱" maxlength="12">
-    </div>
-    <button class="welcome-btn" onclick="startApp()">開始使用</button>
-  </div>
+  <main>
+    <section id="p-home" hidden>
+      <div class="tools">
+        <a href="https://cicio3071.github.io/Repair-system-light/" target="_blank" rel="noopener">設備組維修紀錄<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
+        <a href="https://cicio3071.github.io/classroom-check/" target="_blank" rel="noopener">教室設備配件檢核<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
+        <a href="https://cicio3071.github.io/Carrier-lookup/" target="_blank" rel="noopener">載具序號查詢<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
+      </div>
+      <div class="write">
+        <form class="compose" id="compose">
+          <label class="sr" for="draft">新便條</label>
+          <textarea id="draft" rows="1" maxlength="2000" placeholder="記一張便條"></textarea>
+          <button class="btn solid">記下</button>
+        </form>
+        <label class="sr" for="find">搜尋便條</label>
+        <input id="find" type="search" placeholder="搜尋便條">
+      </div>
+      <div id="notes"></div>
+    </section>
+
+    <section id="p-list" hidden></section>
+    <section id="p-run" hidden></section>
+    <section id="p-tpl" hidden></section>
+
+    <section id="p-set" hidden>
+      <div class="box">
+        <div class="set"><div>匯出資料<div class="sub" id="last-export"></div></div><button class="btn solid" id="do-export">匯出</button></div>
+        <div class="set"><div>匯入資料<div class="sub">會換掉目前的內容</div></div><button class="btn" id="do-import">匯入</button></div>
+        <div class="set"><div>清除所有資料</div><button class="btn danger" id="do-clear">清除</button></div>
+      </div>
+      <p class="sub">資料只存在這台裝置的這個瀏覽器裡。</p>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+    </section>
+  </main>
 </div>
 
-<div id="app" style="display:none">
-  <nav class="bottom-nav">
-    <div class="nav-brand">
-      <div class="nav-brand-title">工作櫃</div>
-    </div>
-    <button class="nav-btn active" onclick="switchTab('tools',this)"><span class="nav-icon">🗂️</span>工具</button>
-    <button class="nav-btn" onclick="switchTab('cases',this)"><span class="nav-icon">📨</span>候辦</button>
-    <button class="nav-btn" onclick="switchTab('checklist',this)"><span class="nav-icon">📋</span>清單</button>
-    <button class="nav-btn" onclick="switchTab('diary',this)"><span class="nav-icon">📓</span>便條</button>
-    <button class="nav-btn" onclick="switchTab('settings',this)"><span class="nav-icon">⚙️</span>設定</button>
-  </nav>
-
-  <div class="app-shell">
-    <div class="top-bar">
-      <div>
-        <div class="top-greeting" id="top-greeting">你好</div>
-        <div class="top-date" id="top-date"></div>
-      </div>
-    </div>
-
-    <div class="tab-content">
-
-      <!-- TOOLS (工具) -->
-      <div class="tab-pane active" id="tab-tools">
-        <div class="card">
-          <div class="card-title">報修系統</div>
-          <div class="tool-list">
-            <a class="tool-item" href="https://cicio3071.github.io/Repair-system-light/" target="_blank" rel="noopener">
-              <div class="tool-icon">📋</div>
-              <div class="tool-text"><div class="tool-name">設備組維修紀錄</div></div>
-              <div class="tool-arrow">›</div>
-            </a>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-title">其他工具</div>
-          <div class="tool-list">
-            <a class="tool-item" href="https://cicio3071.github.io/classroom-check/" target="_blank" rel="noopener">
-              <div class="tool-icon">🧰</div>
-              <div class="tool-text"><div class="tool-name">教室設備配件檢核</div></div>
-              <div class="tool-arrow">›</div>
-            </a>
-            <a class="tool-item" href="https://cicio3071.github.io/Carrier-lookup/" target="_blank" rel="noopener">
-              <div class="tool-icon">🔎</div>
-              <div class="tool-text"><div class="tool-name">載具序號查詢</div></div>
-              <div class="tool-arrow">›</div>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <!-- CASES (候辦) -->
-      <div class="tab-pane" id="tab-cases">
-        <div class="card">
-          <div class="card-title">候辦看板</div>
-          <div class="card-note">記錄還在等回覆、跑流程的案子。</div>
-          <button class="diary-add-btn" onclick="openCaseModal()"><span>＋</span> 新增案件</button>
-          <div class="case-board" id="case-board"></div>
-        </div>
-      </div>
-
-      <!-- CHECKLIST (清單) -->
-      <div class="tab-pane" id="tab-checklist">
-        <div class="card">
-          <div class="card-title">進行中的檢查清單</div>
-          <button class="diary-add-btn" onclick="openInstanceModal()"><span>＋</span> 開始新的檢查清單</button>
-          <div id="checklist-active-list"></div>
-        </div>
-        <div class="card" id="checklist-done-card" style="display:none">
-          <div class="card-title">已完成</div>
-          <div id="checklist-done-list"></div>
-        </div>
-        <div class="card">
-          <div class="card-title">範本</div>
-          <div class="card-note">把重複性的流程存成範本（例如採購案的固定步驟），下次開新案子就能直接套用。</div>
-          <button class="diary-add-btn" onclick="openTemplateModal()"><span>📋</span> 管理我的範本</button>
-        </div>
-      </div>
-
-      <!-- DIARY -->
-      <div class="tab-pane" id="tab-diary">
-        <div class="diary-hint" id="diary-hint">便條會跟著你慢慢累積，不用急，想寫才寫。</div>
-        <button class="diary-add-btn" id="diary-add-btn" onclick="openNoteModal()">
-          <span>＋</span> 寫下此刻想說的話
-        </button>
-        <div class="diary-toolbar">
-          <input class="diary-search" id="diary-search" type="text" placeholder="搜尋便條..." oninput="renderNotes()">
-          <button class="diary-filter-btn" id="diary-filter-btn" onclick="toggleStarFilter()">★ 只看星號</button>
-        </div>
-        <div class="notes-wall" id="notes-wall"></div>
-      </div>
-
-      <!-- SETTINGS -->
-      <div class="tab-pane" id="tab-settings">
-        <div class="card">
-          <div class="setting-row">
-            <div><div class="setting-label">你的名字</div></div>
-            <input class="setting-input" id="name-setting" placeholder="暱稱" onchange="saveName(this.value)" maxlength="12">
-          </div>
-          <div class="setting-row">
-            <div><div class="setting-label">外觀主題</div></div>
-            <div class="theme-toggle">
-              <button class="theme-btn active" id="theme-light-btn" onclick="setTheme('light')">☀️ 亮色</button>
-              <button class="theme-btn" id="theme-dark-btn" onclick="setTheme('dark')">🌙 暗色</button>
-            </div>
-          </div>
-          <div class="setting-row">
-            <div><div class="setting-label">匯出我的資料</div><div class="setting-sub">下載 JSON 備份</div></div>
-            <button class="setting-btn" onclick="exportData()">匯出</button>
-          </div>
-          <div class="setting-row">
-            <div><div class="setting-label">匯入資料</div><div class="setting-sub">從備份還原</div></div>
-            <button class="setting-btn" onclick="document.getElementById('import-input').click()">匯入</button>
-            <input type="file" id="import-input" accept=".json" style="display:none" onchange="importData(event)">
-          </div>
-          <div class="setting-row">
-            <div><div class="setting-label">清除所有資料</div><div class="setting-sub">等同重新開始，無法復原</div></div>
-            <button class="setting-btn danger" onclick="clearData()">清除</button>
-          </div>
-        </div>
-
-        <div class="setting-about">所有資料都只存在你的裝置裡</div>
-      </div>
-
-    </div><!-- /tab-content -->
-  </div><!-- /app-shell -->
-</div>
-
-<div class="note-modal" id="note-modal">
-  <div class="note-modal-inner">
-    <div class="note-modal-header">
-      <div class="note-modal-title" id="note-modal-date"></div>
-      <button class="note-modal-close" id="note-modal-close">✕</button>
-    </div>
-    <textarea class="note-textarea" id="note-textarea" placeholder="寫下此刻想對自己說的話…" maxlength="300"></textarea>
-    <div class="note-modal-actions">
-      <button class="note-save-btn" onclick="saveNote()">儲存</button>
-      <button class="note-delete-btn" id="note-delete-btn" style="display:none" onclick="deleteNote()">刪除</button>
-    </div>
-  </div>
-</div>
-
-<!-- CASE MODAL -->
-<div class="overlay" id="case-modal">
-  <div class="overlay-sheet">
-    <div class="overlay-header">
-      <div class="overlay-title" id="case-modal-title">新增案件</div>
-      <button class="overlay-close" id="case-modal-close">✕</button>
-    </div>
-    <div class="sheet-body">
-      <input class="setting-input field-wide" id="case-title-input" placeholder="案件名稱，例如：114學年教科書採購">
-      <input class="setting-input field-wide" id="case-org-input" placeholder="對象／單位（選填）">
-      <div class="field-label">目前卡在</div>
-      <div class="lane-select" id="lane-select"></div>
-      <textarea class="note-textarea case-memo" id="case-note-input" placeholder="備註：需要記住的細節、下一步該做什麼…" maxlength="300"></textarea>
-      <div class="note-modal-actions">
-        <button class="note-save-btn" onclick="saveCase()">儲存</button>
-        <button class="note-delete-btn" id="case-delete-btn" style="display:none" onclick="deleteCase()">刪除</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- TEMPLATE MANAGER MODAL -->
-<div class="overlay" id="template-modal">
-  <div class="overlay-sheet">
-    <div class="overlay-header">
-      <div class="overlay-title">📋 我的範本</div>
-      <button class="overlay-close" id="template-modal-close">✕</button>
-    </div>
-    <div class="overlay-sub">每行一個步驟，存起來下次就能直接套用。</div>
-    <div id="template-list" style="margin-bottom:18px"></div>
-    <div class="field-label" id="template-form-title">新增範本</div>
-    <input class="setting-input field-wide" id="template-name-input" placeholder="範本名稱，例如：教科書採購流程">
-    <textarea class="note-textarea steps" id="template-steps-input" placeholder="每行一個步驟&#10;例如：&#10;確認書單&#10;發文詢價&#10;比價與簽核&#10;下單訂購"></textarea>
-    <div class="note-modal-actions">
-      <button class="note-save-btn" onclick="saveTemplate()">儲存範本</button>
-      <button class="note-delete-btn" id="template-cancel-edit-btn" style="display:none" onclick="cancelTemplateEdit()">取消編輯</button>
-    </div>
-  </div>
-</div>
-
-<!-- NEW INSTANCE MODAL -->
-<div class="overlay" id="instance-modal">
-  <div class="overlay-sheet">
-    <div class="overlay-header">
-      <div class="overlay-title">開始新的檢查清單</div>
-      <button class="overlay-close" id="instance-modal-close">✕</button>
-    </div>
-    <div class="sheet-body">
-      <div class="field-label">套用範本</div>
-      <select class="select-field" id="instance-template-select" onchange="onInstanceTemplateChange()"></select>
-      <input class="setting-input field-wide" id="instance-title-input" placeholder="這次案件的名稱">
-      <div id="instance-adhoc-wrap" style="display:none">
-        <div class="field-label">每行一個步驟</div>
-        <textarea class="note-textarea steps" id="instance-adhoc-steps" placeholder="這次要做的步驟…"></textarea>
-      </div>
-      <div class="note-modal-actions">
-        <button class="note-save-btn" onclick="createInstance()">開始</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- CHECKLIST RUNNER MODAL -->
-<div class="overlay" id="runner-modal">
-  <div class="overlay-sheet">
-    <div class="overlay-header">
-      <div class="overlay-title" id="runner-title">清單</div>
-      <button class="overlay-close" id="runner-modal-close">✕</button>
-    </div>
-    <div class="progress-track" style="margin-bottom:4px">
-      <div class="progress-fill" id="runner-progress-fill" style="width:0%"></div>
-    </div>
-    <div class="progress-text" id="runner-progress-text">0/0</div>
-    <div id="runner-steps" class="sheet-body"></div>
-    <div class="note-modal-actions" style="margin-top:16px">
-      <button class="note-delete-btn" onclick="deleteInstance()">刪除這份清單</button>
-    </div>
-  </div>
-</div>
-
-<div class="confetti-wrap" id="confetti-wrap"></div>
-<div class="toast" id="toast"></div>
+<dialog id="ask" aria-labelledby="ask-msg">
+  <p id="ask-msg"></p>
+  <div><button class="btn" value="no" id="ask-no">取消</button><button class="btn" value="yes" id="ask-yes"></button></div>
+</dialog>
+<div id="toast" role="status"></div>
 
 <script>
-// ── STATE ──
-let state = {
-  name:"", theme:"light",
-  notes:[],
-  cases:[],         // [{id,title,org,note,lane,enteredAt,createdAt}]
-  checklistTemplates:[],   // [{id,name,steps:[{id,text}]}]
-  checklistInstances:[],   // [{id,title,templateName,steps:[{id,text,done}],createdAt,completedAt}]
+'use strict';
+
+// ═════════ 資料 ═════════
+const KEY = 'gm_v3', BROKEN_KEY = 'gm_v3_broken', EXPORT_KEY = 'gm_last_export';
+const LISTS = ['notes', 'cases', 'checklistTemplates', 'checklistInstances']; // cases 是以前的候辦，畫面不再顯示，但資料照樣保留
+let state = {}, saveBlocked = false, loadWarning = '';
+
+const read = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+// 補齊舊資料沒有的欄位
+function tidy(s) {
+  LISTS.forEach((k) => { if (!Array.isArray(s[k])) s[k] = []; });
+  s.checklistTemplates.forEach((t) => { if (!Array.isArray(t.months)) t.months = []; });
+  s.checklistInstances.forEach((r) => {
+    if (r.templateId || !r.templateName) return;
+    const t = s.checklistTemplates.find((x) => x.name === r.templateName);
+    if (t) r.templateId = t.id;
+  });
+  return s;
+}
+function load() {
+  const raw = read(KEY);
+  try {
+    const s = JSON.parse(raw || '{}');
+    if (!s || typeof s !== 'object' || LISTS.some((k) => s[k] && !Array.isArray(s[k]))) throw new Error('資料格式不正確');
+    state = tidy(s);
+  } catch (e) {
+    state = tidy({});
+    // 讀不出來時先把原始內容另存一份，避免之後存檔時被蓋掉（按「匯出」會一起帶出來）
+    try {
+      localStorage.setItem(BROKEN_KEY, raw);
+      loadWarning = '資料讀取異常，畫面會先變成空白。\n原始內容已另外保留，請到「設定」按「匯出」，把檔案留好再處理。';
+    } catch (e2) {
+      saveBlocked = true;
+      loadWarning = '資料讀取異常，原始內容也無法另外備份。\n為了不蓋掉它，這次開啟期間不會存檔，請先不要清除瀏覽器資料。';
+    }
+  }
+}
+// 存成功回傳 true；失敗時由這裡提示
+function save() {
+  try {
+    if (saveBlocked) throw new Error('暫停存檔');
+    localStorage.setItem(KEY, JSON.stringify(state));
+    return true;
+  } catch (e) { toast('沒有存成功，先別關掉這一頁', 5000); return false; }
+}
+// 打字時稍等一下再存；離開頁面前會補存
+let saveTimer = 0;
+function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(flush, 400); }
+function flush() { if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; save(); } }
+
+// ═════════ 小工具 ═════════
+const $ = (id) => document.getElementById(id);
+// 建立元素：h('button', { class: 'btn', onclick: fn }, '文字')；文字一律當純文字，不會被當成程式碼
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  Object.entries(props || {}).forEach(([k, v]) => {
+    if (v === false || v === null || v === undefined) return;
+    if (k.startsWith('on') || k === 'value' || k === 'checked') el[k] = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  });
+  el.append(...kids.flat().filter((x) => x !== null && x !== undefined && x !== false));
+  return el;
+}
+function icon(d, size = 20) {
+  const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path');
+  Object.entries({ width: size, height: size, viewBox: '0 0 20 20', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }).forEach(([k, v]) => s.setAttribute(k, v));
+  p.setAttribute('d', d);
+  s.append(p);
+  return s;
+}
+const STAR = 'M10 2.8l2.2 4.6 5 .7-3.6 3.5.9 5L10 14.2l-4.5 2.4.9-5L2.8 8.1l5-.7z', PEN = 'M4 16l.8-3.2L13.2 4.4l2.4 2.4-8.4 8.4L4 16zM11.5 6.1l2.4 2.4', BACK = 'M12.5 4 6.5 10l6 6';
+
+let toastTimer;
+function toast(msg, ms = 2200) {
+  $('toast').textContent = msg;
+  $('toast').classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('on'), ms);
+}
+function ask(msg, yes, danger = true) {
+  const d = $('ask');
+  $('ask-msg').textContent = msg;
+  $('ask-yes').textContent = yes;
+  $('ask-yes').className = 'btn ' + (danger ? 'stop' : 'solid');
+  $('ask-no').hidden = yes === '知道了';
+  d.returnValue = 'no';
+  d.showModal();
+  return new Promise((ok) => d.addEventListener('close', () => ok(d.returnValue === 'yes'), { once: true }));
+}
+document.querySelectorAll('#ask button').forEach((b) => { b.onclick = () => $('ask').close(b.value); });
+
+// 日期一律用本地時間，存成 YYYY-MM-DD
+const pad = (n) => String(n).padStart(2, '0');
+const day = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const toDay = (v) => (!v ? '' : /^\d{4}-\d\d-\d\d$/.test(v) ? v : isNaN(new Date(v)) ? '' : day(new Date(v)));
+function show(v) {
+  const d = toDay(v);
+  if (!d) return '';
+  const [y, m, n] = d.split('-').map(Number);
+  return (y === new Date().getFullYear() ? '' : y + '年') + `${m}月${n}日`;
+}
+const daysAgo = (v) => Math.round((new Date(day() + 'T00:00') - new Date(toDay(v) + 'T00:00')) / 864e5);
+
+// 注音、倉頡選字時按的 Enter 不算送出
+const isEnter = (e) => e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229;
+const grow = (t) => { t.style.height = 'auto'; t.style.height = t.scrollHeight + (t.offsetHeight - t.clientHeight) + 'px'; };
+
+// ═════════ 便條 ═════════
+const PAPER = ['#f8f0cf', '#ffffff', '#e4eef3', '#f8e7e4', '#e9f0df'];
+const TAPE = [
+  'repeating-linear-gradient(90deg, #7b9bb5 0 5px, #93afc5 5px 10px)',
+  'radial-gradient(circle, #fff 0 1.8px, transparent 2.2px) 0 0 / 11px 11px, #d79a94',
+  'repeating-linear-gradient(45deg, #8fa97c 0 4px, #a5bb94 4px 8px)',
+  'repeating-linear-gradient(90deg, #dcb765 0 5px, #e6c884 5px 10px)',
+  'radial-gradient(circle, #fff 0 1.8px, transparent 2.2px) 0 0 / 11px 11px, #7b9bb5'
+];
+let editing = null; // 正在修改的便條
+
+function drawNotes() {
+  const q = $('find').value.trim().toLowerCase();
+  const list = state.notes.filter((n) => !q || n === editing || n.text.toLowerCase().includes(q))
+    .sort((a, b) => (b.starred ? 1 : 0) - (a.starred ? 1 : 0) || b.id - a.id);
+  $('notes').replaceChildren(...(list.length ? list.map(noteCard) : [h('p', { class: 'empty' }, q ? '找不到符合的便條' : '還沒有便條')]));
+  const t = $('notes').querySelector('textarea');
+  if (t) grow(t);
+}
+function noteCard(n) {
+  const k = Math.floor(Number(n.id) / 7) || 0;
+  const style = `--c:${PAPER[k % 5]};--tape:${TAPE[Math.floor(k / 8) % 5]};--tilt:${[-1.5, .9, -.6, 1.4, -1, .5, -.3][k % 7]}deg;--tape-tilt:${[-3, 2, -1, 3][k % 4]}deg`;
+  if (n === editing) {
+    const box = h('textarea', { class: 'field', maxlength: 2000, 'aria-label': '修改便條', value: n.text, oninput: () => grow(box), onkeydown: (e) => { if (e.key === 'Escape') { editing = null; drawNotes(); } } });
+    return h('article', { class: 'note editing', style }, box, h('div', { class: 'note-foot' },
+      h('button', { class: 'btn plain danger', onclick: () => dropNote(n) }, '刪除'),
+      h('button', { class: 'btn solid', onclick: () => { closeNote(); drawNotes(); } }, '完成')));
+  }
+  return h('article', { class: 'note', style },
+    h('button', { class: 'note-text', 'aria-label': '修改：' + n.text, onclick: () => { closeNote(); editing = n; drawNotes(); const t = $('notes').querySelector('textarea'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, n.text),
+    h('div', { class: 'note-foot' }, h('span', {}, show(n.date)),
+      h('button', { class: 'star', 'aria-label': '固定在最前面', 'aria-pressed': String(!!n.starred), onclick: () => { closeNote(); n.starred = !n.starred; save(); drawNotes(); } }, icon(STAR))));
+}
+// 收起正在修改的便條，順便存起來；換頁或點別張時也會走這裡，所以不會漏存
+function closeNote() {
+  const box = $('notes').querySelector('.editing textarea');
+  if (editing && box) {
+    const v = box.value.trim();
+    if (!v) toast('內容是空的，保留原本的便條');
+    else if (v !== editing.text) { editing.text = v; save(); }
+  }
+  editing = null;
+}
+async function dropNote(n) {
+  if (!await ask('刪除這張便條？', '刪除')) return;
+  state.notes = state.notes.filter((x) => x !== n);
+  editing = null;
+  save();
+  drawNotes();
+}
+$('compose').onsubmit = (e) => {
+  e.preventDefault();
+  const text = $('draft').value.trim();
+  if (!text) { $('draft').focus(); return; }
+  closeNote();
+  state.notes.push({ id: Date.now(), date: day(), text, starred: false });
+  if (!save()) { state.notes.pop(); return; } // 沒存成功就留著文字，方便再試
+  $('draft').value = '';
+  $('find').value = '';
+  grow($('draft'));
+  drawNotes();
+};
+$('draft').oninput = () => grow($('draft'));
+// 有鍵盤的電腦按 Enter 就存；手機、平板的 Enter 是換行
+$('draft').onkeydown = (e) => { if (isEnter(e) && !matchMedia('(pointer: coarse)').matches) { e.preventDefault(); $('compose').requestSubmit(); } };
+$('find').oninput = drawNotes;
+
+// ═════════ 清單 ═════════
+const runs = () => state.checklistInstances, tpls = () => state.checklistTemplates;
+const countDone = (r) => r.steps.filter((s) => s.done).length;
+const runsOf = (t) => runs().filter((r) => r.templateId === t.id);
+const startOf = (r) => r.createdAt || '';
+
+function monthText(ms) {
+  // [11,12] → 11–12月；[4,12] → 4、12月
+  const a = [...ms].sort((x, y) => x - y), out = [];
+  a.forEach((m) => { const g = out[out.length - 1]; if (g && g[1] === m - 1) g[1] = m; else out.push([m, m]); });
+  return out.map(([x, y]) => (x === y ? x : x + '–' + y)).join('、') + '月';
+}
+// 離下一次還有幾個月，用來把快到的排前面
+const wait = (t) => (t.months.length ? Math.min(...t.months.map((m) => (m - 1 - new Date().getMonth() + 12) % 12)) : 99);
+
+function drawList() {
+  const open = runs().filter((r) => !r.completedAt).sort((a, b) => (b.updatedAt || startOf(b)).localeCompare(a.updatedAt || startOf(a)));
+  const done = runs().filter((r) => r.completedAt).sort((a, b) => b.completedAt.localeCompare(a.completedAt));
+  const wasOpen = $('p-list').querySelector('details')?.open;
+  $('p-list').replaceChildren(
+    h('div', { class: 'head' }, h('h2', {}, '進行中'), h('button', { class: 'btn solid', onclick: newRun }, '新增清單')),
+    h('div', { class: 'box' }, open.length ? open.map(runRow) : h('p', { class: 'empty' }, '目前沒有進行中的清單')),
+    h('div', { class: 'head' }, h('h2', {}, '每年的事'), h('button', { class: 'btn', onclick: newTpl }, '新增範本')),
+    h('div', { class: 'box' }, tpls().length ? [...tpls()].sort((a, b) => wait(a) - wait(b)).map(tplRow) : h('p', { class: 'empty' }, '還沒有範本')),
+    done.length ? h('details', { class: 'done', open: wasOpen }, h('summary', {}, `已完成（${done.length}）`), h('div', { class: 'box' }, done.map(runRow))) : ''
+  );
+}
+function runRow(r) {
+  let when = r.completedAt ? show(r.completedAt) + '完成' : r.updatedAt ? show(r.updatedAt) + '更新' : show(startOf(r)) + '建立';
+  const idle = !r.completedAt && r.updatedAt ? daysAgo(r.updatedAt) : 0;
+  if (idle > 30) when = idle + ' 天沒更新';
+  return h('a', { class: 'run', href: '#run/' + r.id },
+    h('strong', {}, r.title || '未命名'), h('span', { class: 'sub' }, r.steps.length ? `${countDone(r)} / ${r.steps.length}` : ''),
+    h('span', { class: 'now' }, r.now || ''), h('span', { class: 'sub' + (idle > 30 ? ' warn' : '') }, when));
+}
+function tplRow(t) {
+  const all = runsOf(t), now = all.find((r) => !r.completedAt);
+  const last = all.filter((r) => r.completedAt).sort((a, b) => b.completedAt.localeCompare(a.completedAt))[0];
+  const [y, m] = last ? toDay(last.completedAt).split('-').map(Number) : [];
+  return h('div', { class: 'tpl' },
+    h('span', { class: 'mon' + (t.months.length ? '' : ' none') }, t.months.length ? monthText(t.months) : '未填月份'),
+    h('a', { class: 'name', href: '#tpl/' + t.id }, t.name || '未命名', h('span', { class: 'sub' }, t.steps.length + ' 個步驟')),
+    h('span', { class: 'sub last' }, y ? `上次 ${y}年${m}月` : ''),
+    now ? h('a', { class: 'btn plain', href: '#run/' + now.id }, '進行中') : h('button', { class: 'btn', 'aria-label': '開始這次：' + t.name, onclick: () => startRun(t) }, '開始這次'));
+}
+function addRun(r) {
+  const now = new Date().toISOString();
+  const run = { id: newId(), title: '', templateName: '', steps: [], now: '', createdAt: now, updatedAt: now, completedAt: null, ...r };
+  runs().push(run);
+  save();
+  location.hash = '#run/' + run.id;
+}
+const newRun = () => addRun({});
+const startRun = (t) => addRun({ title: `${new Date().getFullYear()}年${new Date().getMonth() + 1}月 ${t.name}`, templateId: t.id, templateName: t.name, steps: t.steps.map((s) => ({ id: s.id, text: s.text, note: s.note || '', done: false })) });
+function newTpl() {
+  const t = { id: newId(), name: '', months: [], steps: [] };
+  tpls().push(t);
+  save();
+  location.hash = '#tpl/' + t.id;
+}
+
+// ── 清單內頁、範本內頁共用 ──
+let item = null, editStep = null, justUndone = {}; // item：打開中的清單或範本
+const isRun = () => runs().includes(item);
+const touch = () => { if (isRun()) item.updatedAt = new Date().toISOString(); };
+const backLink = () => h('a', { class: 'back', href: '#list' }, icon(BACK, 18), '清單');
+function titleBox(key, label) {
+  const t = h('textarea', { class: 'title', rows: 1, maxlength: 80, 'aria-label': label, placeholder: label, value: item[key], 'data-k': 'title',
+    oninput: () => { t.value = t.value.replace(/\n/g, ''); item[key] = t.value; touch(); grow(t); saveSoon(); },
+    onkeydown: (e) => { if (isEnter(e)) { e.preventDefault(); t.blur(); } } });
+  return t;
+}
+function stepList(prev) {
+  const again = isRun() ? drawRun : drawTpl;
+  const change = (fn) => { fn(); touch(); save(); again(); };
+  const rows = item.steps.map((s, i) => {
+    if (s === editStep) {
+      const text = h('textarea', { class: 'field', rows: 1, maxlength: 200, 'aria-label': '步驟', value: s.text, 'data-k': 'edit', oninput: () => { grow(text); if (text.value.trim()) s.text = text.value.trim(); touch(); saveSoon(); } });
+      const note = h('textarea', { class: 'field', rows: 2, maxlength: 1000, 'aria-label': '備註', placeholder: '備註：找誰、要注意什麼', value: s.note || '', oninput: () => { grow(note); s.note = note.value.trim(); touch(); saveSoon(); } });
+      const move = (d) => () => change(() => { item.steps.splice(i, 1); item.steps.splice(i + d, 0, s); });
+      return h('li', { class: 'edit' }, text, note, h('div', { class: 'acts' },
+        i > 0 ? h('button', { class: 'btn', 'data-k': 'up', onclick: move(-1) }, '上移') : null,
+        i < item.steps.length - 1 ? h('button', { class: 'btn', 'data-k': 'down', onclick: move(1) }, '下移') : null,
+        h('button', { class: 'btn plain danger', onclick: async () => { if (await ask(`刪除「${s.text}」？`, '刪除')) change(() => { item.steps = item.steps.filter((x) => x !== s); editStep = null; }); } }, '刪除'),
+        h('button', { class: 'btn solid', onclick: () => { flush(); editStep = null; again(); } }, '完成')));
+    }
+    const words = h('span', { class: 'words-in' }, s.text, s.note ? h('span', { class: 'memo' }, s.note) : null);
+    const was = prev && (prev.steps.find((x) => x.id === s.id) || prev.steps.find((x) => x.text === s.text));
+    return h('li', { class: 'step' + (s.done ? ' ok' : '') },
+      isRun() ? h('label', {}, h('input', { type: 'checkbox', checked: !!s.done, 'data-k': 'c' + s.id, onchange: () => change(() => check(s)) }), words) : h('div', { class: 'words' }, words),
+      isRun() ? h('span', { class: 'd this' }, s.done ? show(s.doneAt) : '') : null,
+      prev ? h('span', { class: 'd last' }, was ? show(was.doneAt) : '') : null,
+      h('button', { class: 'pen', 'aria-label': '修改步驟：' + s.text, onclick: () => { flush(); editStep = s; again(); document.querySelector('.edit textarea').focus(); } }, icon(PEN)));
+  });
+  const box = h('textarea', { class: 'field', rows: 1, 'aria-label': '新步驟', placeholder: '加一個步驟', 'data-k': 'add', onkeydown: (e) => { if (isEnter(e)) { e.preventDefault(); add(); } } });
+  // 一次貼上多行，就會變成多個步驟
+  const add = () => {
+    const lines = box.value.split('\n').map((x) => x.trim()).filter(Boolean);
+    if (!lines.length) { box.focus(); return; }
+    box.value = '';
+    change(() => { lines.forEach((text) => item.steps.push({ id: newId(), text, note: '', done: false })); if (isRun()) item.completedAt = null; });
+    document.querySelector('[data-k=add]').focus();
+  };
+  return h('div', { class: 'box' },
+    isRun() && item.steps.length ? h('div', { class: 'steps-head' }, h('span', {}, `${countDone(item)} / ${item.steps.length}`), h('span', { class: 'd' }, '這次'), prev ? h('span', { class: 'd last' }, '上次') : null) : null,
+    rows.length ? h('ol', {}, rows) : null,
+    h('div', { class: 'add' }, box, h('button', { class: 'btn', onclick: add }, '加入')));
+}
+function check(s) {
+  s.done = !s.done;
+  if (s.done) {
+    // 一分鐘內取消又勾回來，當作手滑，保留原本的日期
+    const u = justUndone[s.id];
+    s.doneAt = u && Date.now() - u.at < 60000 ? u.day : day();
+    if (!item.completedAt && item.steps.every((x) => x.done)) { item.completedAt = new Date().toISOString(); toast('全部完成，已移到「已完成」'); }
+  } else {
+    justUndone[s.id] = { day: s.doneAt, at: Date.now() };
+    s.doneAt = '';
+    item.completedAt = null;
+  }
+}
+// 重畫後把游標放回原來的位置，打到一半的新步驟也留著
+function put(page, ...kids) {
+  const k = document.activeElement?.dataset?.k, typed = $(page).querySelector('[data-k=add]')?.value;
+  $(page).replaceChildren(...kids.filter(Boolean));
+  if (typed) $(page).querySelector('[data-k=add]').value = typed;
+  $(page).querySelectorAll('textarea').forEach(grow);
+  if (k) $(page).querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus({ preventScroll: true });
+}
+
+function drawRun() {
+  const r = item, t = tpls().find((x) => x.id === r.templateId);
+  const prev = r.templateId ? runs().filter((x) => x !== r && x.templateId === r.templateId && startOf(x) < startOf(r) && x.steps.some((s) => s.doneAt)).sort((a, b) => startOf(b).localeCompare(startOf(a)))[0] : null;
+  const when = h('span', {}, r.updatedAt ? show(r.updatedAt) + '更新' : '');
+  const now = h('textarea', { class: 'field', id: 'now', rows: 2, maxlength: 500, value: r.now || '', 'data-k': 'now', oninput: () => { r.now = now.value; touch(); when.textContent = show(r.updatedAt) + '更新'; grow(now); saveSoon(); } });
+  put('p-run', backLink(), titleBox('title', '清單名稱'),
+    h('div', { class: 'cols' }, stepList(prev), h('div', { class: 'side' },
+      h('div', { class: 'box panel' }, h('label', { class: 'lab', for: 'now' }, '目前進度', when), now),
+      h('button', { class: 'btn', onclick: () => toTemplate(r, t) }, t ? '把步驟和備註存回範本' : '存成範本'),
+      h('button', { class: 'btn', onclick: () => { r.completedAt = r.completedAt ? null : new Date().toISOString(); touch(); save(); drawRun(); toast(r.completedAt ? '已移到「已完成」' : '已移回「進行中」'); } }, r.completedAt ? '移回進行中' : '標記完成'),
+      h('button', { class: 'btn plain danger', onclick: () => dropItem('checklistInstances', '刪除這份清單？\n打勾日期和備註也會一起刪掉。') }, '刪除這份清單'))));
+}
+async function toTemplate(r, t) {
+  flush();
+  if (!r.steps.length) { toast('先加幾個步驟再存成範本'); return; }
+  if (t && !await ask(`範本「${t.name}」的步驟和備註，會換成這份清單現在的內容。`, '存回範本', false)) return;
+  const steps = r.steps.map((s) => ({ id: s.id, text: s.text, note: s.note || '' }));
+  if (t) t.steps = steps;
+  else {
+    const n = { id: newId(), name: r.title || '未命名', months: [], steps };
+    tpls().push(n);
+    r.templateId = n.id;
+    r.templateName = n.name;
+  }
+  if (save()) toast(t ? '已存回範本' : '已存成範本');
+  drawRun();
+}
+function drawTpl() {
+  const t = item, all = runsOf(t).sort((a, b) => startOf(b).localeCompare(startOf(a)));
+  const months = Array.from({ length: 12 }, (_, i) => i + 1).map((m) => h('label', {},
+    h('input', { type: 'checkbox', checked: t.months.includes(m), onchange: (e) => { t.months = e.target.checked ? [...t.months, m] : t.months.filter((x) => x !== m); save(); } }), m + '月'));
+  put('p-tpl', backLink(), titleBox('name', '範本名稱'),
+    h('div', { class: 'cols' }, stepList(null), h('div', { class: 'side' },
+      h('div', { class: 'box panel' }, h('div', { class: 'lab' }, '通常在幾月（可選多個）'), h('fieldset', { class: 'months' }, h('legend', { class: 'sr' }, '通常在幾月'), months)),
+      h('button', { class: 'btn solid', onclick: () => { flush(); startRun(t); } }, '開始這次'),
+      h('button', { class: 'btn plain danger', onclick: () => dropItem('checklistTemplates', '刪除這個範本？\n已經開始的清單不受影響。') }, '刪除這個範本'))),
+    all.length ? h('div', { class: 'head' }, h('h2', {}, '做過的')) : null,
+    all.length ? h('div', { class: 'box' }, all.map(runRow)) : null);
+}
+async function dropItem(list, msg) {
+  if (!await ask(msg, '刪除')) return;
+  state[list] = state[list].filter((x) => x !== item);
+  item = null;
+  save();
+  location.hash = '#list';
+}
+// 按了新增卻什麼都沒填，離開時自動收掉
+function leaveItem() {
+  flush();
+  if (item) {
+    const run = isRun(), name = (run ? item.title : item.name).trim();
+    if (!name && !item.steps.length && !(run && item.now)) {
+      const list = run ? 'checklistInstances' : 'checklistTemplates';
+      state[list] = state[list].filter((x) => x !== item);
+      save();
+    }
+  }
+  item = editStep = null;
+  ['p-run', 'p-tpl'].forEach((p) => $(p).replaceChildren());
+}
+
+// ═════════ 設定 ═════════
+const hasData = () => !!read(BROKEN_KEY) || LISTS.some((k) => state[k].length);
+function drawSet() {
+  const d = read(EXPORT_KEY);
+  $('last-export').textContent = d ? `上次匯出：${show(d)}` : '還沒有匯出過';
+}
+function exportData(tag = '') {
+  const broken = read(BROKEN_KEY), data = broken ? { ...state, broken } : state;
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  h('a', { href: url, download: `工作櫃備份-${tag}${day()}.json` }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  try { localStorage.setItem(EXPORT_KEY, day()); } catch (e) { /* 只是沒記到日期，不影響備份 */ }
+  drawSet();
+  toast('已下載備份檔');
+}
+// 匯入、清除前先下載目前的資料；確認存好了才動手
+async function backupFirst(verb) {
+  if (!hasData()) return ask(`確定要${verb}嗎？`, verb);
+  if (!await ask(`${verb}前會先下載一份目前的資料當備份。`, '繼續', false)) return false;
+  exportData(verb + '前-');
+  return ask(`備份檔存好了嗎？\n按「${verb}」後，沒存到的內容就找不回來了。`, verb);
+}
+function isBackup(d) {
+  const str = (v) => typeof v === 'string';
+  const ok = (list, test) => list === undefined || list === null || (Array.isArray(list) && list.every((x) => x && test(x)));
+  const steps = (x) => Array.isArray(x.steps) && x.steps.every((s) => s && str(s.text));
+  return !!d && typeof d === 'object' && Array.isArray(d.notes) && ok(d.notes, (n) => str(n.text) && str(n.date)) && ok(d.cases, (c) => str(c.title))
+    && ok(d.checklistTemplates, (t) => str(t.name) && steps(t)) && ok(d.checklistInstances, (r) => str(r.title) && steps(r));
+}
+$('do-export').onclick = () => exportData();
+$('do-import').onclick = () => $('file').click();
+$('file').onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  let d = null;
+  try { d = JSON.parse(await f.text()); } catch (err) { /* 下面會提示 */ }
+  if (!isBackup(d)) { toast('這不是工作櫃的備份檔'); return; }
+  if (!await backupFirst('匯入')) return;
+  delete d.broken;
+  const before = state;
+  state = tidy(d);
+  if (!save()) { state = before; return; }
+  toast('已匯入');
+};
+$('do-clear').onclick = async () => {
+  if (!await backupFirst('清除')) return;
+  try { [KEY, BROKEN_KEY].forEach((k) => localStorage.removeItem(k)); } catch (e) { toast('清除失敗'); return; }
+  state = tidy({});
+  toast('已清除');
 };
 
-function getTW(d){ return new Date(d.getTime()+8*3600000); }
-function todayStr(){ return getTW(new Date()).toISOString().slice(0,10); }
+// ═════════ 換頁 ═════════
+function go() {
+  closeNote();
+  leaveItem();
+  const [page, id] = (location.hash.slice(1) || 'home').split('/');
+  if (page === 'run') item = runs().find((x) => x.id === id) || null;
+  if (page === 'tpl') item = tpls().find((x) => x.id === id) || null;
+  const at = item ? page : ['list', 'run', 'tpl'].includes(page) ? 'list' : page === 'set' ? 'set' : 'home';
+  ['home', 'list', 'run', 'tpl', 'set'].forEach((p) => { $('p-' + p).hidden = p !== at; });
+  const tab = { run: 'list', tpl: 'list' }[at] || at;
+  document.querySelectorAll('.top nav a').forEach((a) => { if (a.hash === '#' + tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  ({ home: drawNotes, list: drawList, run: drawRun, tpl: drawTpl, set: drawSet })[at]();
+  scrollTo(0, 0);
+  if (item && !(item.title || item.name)) document.querySelector(`#p-${at} .title`).focus();
+}
+addEventListener('hashchange', go);
+// 切到別的分頁或關掉前，把還沒存的補存
+addEventListener('visibilitychange', () => {
+  if (document.hidden) { flush(); const b = $('notes').querySelector('.editing textarea'); if (b && b.value.trim() && b.value.trim() !== editing.text) { editing.text = b.value.trim(); save(); } }
+  else today();
+});
+addEventListener('pagehide', flush);
+// Safari 按上一頁回來時會停在舊畫面，重新讀一次
+addEventListener('pageshow', (e) => { if (e.persisted) { editing = item = editStep = null; load(); go(); } });
+// 同時開兩個分頁時，跟著另一頁更新，避免互相蓋掉
+addEventListener('storage', (e) => { if (e.key === KEY) { editing = item = editStep = null; load(); go(); } });
 
-const BROKEN_KEY="gm_v3_broken";
-let loadWarning="", saveBlocked=false;
-function getBroken(){ try{ return localStorage.getItem(BROKEN_KEY); }catch(e){ return null; } }
-function loadState(){
-  let raw=null;
-  try{
-    raw=localStorage.getItem("gm_v3");
-    const s=JSON.parse(raw||"{}");
-    if(!s||typeof s!=="object"||["notes","cases","checklistTemplates","checklistInstances"].some(k=>s[k]&&!Array.isArray(s[k]))) throw new Error("資料格式不正確");
-    Object.assign(state,s);
-    if(!state.notes) state.notes=[];
-    if(!state.cases) state.cases=[];
-    if(!state.checklistTemplates) state.checklistTemplates=[];
-    if(!state.checklistInstances) state.checklistInstances=[];
-  }catch(e){
-    if(!raw) return;
-    // 讀不出來時先把原始內容另存一份，避免之後存檔時被蓋掉（按「匯出」會一起帶出來）
-    try{ localStorage.setItem(BROKEN_KEY,raw); loadWarning="工作櫃的資料讀取異常，畫面會先變成空白。\n原始內容已另外保留，請進入後到「設定」按「匯出」，把檔案留好再處理。"; }
-    catch(e2){ saveBlocked=true; loadWarning="工作櫃的資料讀取異常，原始內容也無法另外備份。\n為了不蓋掉它，這次開啟期間不會存檔，請先不要清除瀏覽器資料。"; }
-  }
+function today() {
+  const d = new Date();
+  $('today').textContent = `${d.getMonth() + 1}月${d.getDate()}日 週${'日一二三四五六'[d.getDay()]}`;
 }
-// 存成功回傳 true；失敗時由這裡提示，呼叫的地方就不要再顯示「成功」
-function saveState(){
-  try{ if(saveBlocked) throw new Error("暫停存檔"); localStorage.setItem("gm_v3",JSON.stringify(state)); return true; }
-  catch(e){ showToast("⚠️ 沒有存成功，先別關掉這一頁",5000); return false; }
-}
-
-// ── WELCOME ──
-function startApp(){
-  const n=document.getElementById("name-input").value.trim();
-  if(!n){ showToast("先告訴我怎麼稱呼你吧"); return; }
-  state.name=n; saveState();
-  document.getElementById("welcome-screen").classList.add("hide");
-  setTimeout(()=>{ document.getElementById("welcome-screen").style.display="none"; document.getElementById("app").style.display="flex"; initApp(); },650);
-}
-
-// ── INIT ──
-let starFilterOn=false;
-let editingCaseId=null, editingTemplateId=null, activeInstanceId=null;
-
-function initApp(){
-  applyTheme(state.theme);
-  const name=state.name;
-  document.getElementById("top-greeting").textContent=name+"，你好";
-  const d=getTW(new Date());
-  const wd=["日","一","二","三","四","五","六"][d.getUTCDay()];
-  document.getElementById("top-date").textContent=d.getUTCFullYear()+" 年 "+(d.getUTCMonth()+1)+" 月 "+d.getUTCDate()+" 日 · 週"+wd;
-  document.getElementById("name-setting").value=name;
-  renderNotes();
-  renderCaseBoard();
-  renderChecklistTab();
-  document.getElementById("note-modal").onclick=function(e){if(e.target===this)closeNoteModal();};
-  document.getElementById("note-modal-close").onclick=closeNoteModal;
-  document.getElementById("case-modal").onclick=function(e){if(e.target===this)closeCaseModal();};
-  document.getElementById("case-modal-close").onclick=closeCaseModal;
-  document.getElementById("template-modal").onclick=function(e){if(e.target===this)closeTemplateModal();};
-  document.getElementById("template-modal-close").onclick=closeTemplateModal;
-  document.getElementById("instance-modal").onclick=function(e){if(e.target===this)closeInstanceModal();};
-  document.getElementById("instance-modal-close").onclick=closeInstanceModal;
-  document.getElementById("runner-modal").onclick=function(e){if(e.target===this)closeRunnerModal();};
-  document.getElementById("runner-modal-close").onclick=closeRunnerModal;
-}
-
-function applyTheme(t){
-  document.documentElement.setAttribute("data-theme",t);
-  document.getElementById("theme-light-btn").classList.toggle("active",t==="light");
-  document.getElementById("theme-dark-btn").classList.toggle("active",t==="dark");
-}
-function setTheme(t){
-  state.theme=t; saveState(); applyTheme(t);
-  const meta=document.getElementById("theme-color-meta");
-  if(meta) meta.setAttribute("content", t==="dark"?"#1c1f26":"#fdf8f4");
-}
-
-// ── CASE BOARD (候辦) ──
-const LANES = [
-  { key:'waiting_other',   name:'等待對方', color:'var(--lane-other)',   bg:'var(--lane-other-bg)',   empty:'目前沒有等別人回覆的案子' },
-  { key:'waiting_process', name:'跑流程中', color:'var(--lane-process)', bg:'var(--lane-process-bg)', empty:'目前沒有卡在簽核流程裡的案子' },
-  { key:'my_turn',         name:'輪到我了', color:'var(--lane-turn)',    bg:'var(--lane-turn-bg)',    empty:'目前沒有等你動手的案子' },
-  { key:'done',            name:'已結案',   color:'var(--lane-done)',    bg:'var(--lane-done-bg)',    empty:'還沒有結案的紀錄' },
-];
-function renderCaseBoard(){
-  const board=document.getElementById("case-board");
-  board.innerHTML=LANES.map(lane=>{
-    const items=state.cases.filter(c=>c.lane===lane.key).sort((a,b)=>b.enteredAt-a.enteredAt);
-    return `<div class="case-lane">
-      <div class="lane-head" style="background:${lane.bg}">
-        <div class="lane-name">${lane.name}</div>
-        <div class="lane-count">${items.length}</div>
-      </div>
-      <div>${items.length ? items.map(c=>caseCardHtml(c,lane)).join("") : `<div class="empty-state">${lane.empty}</div>`}</div>
-    </div>`;
-  }).join("");
-}
-function caseCardHtml(c, lane){
-  if(lane.key==="done"){
-    const d=new Date(c.enteredAt);
-    const dateStr=`${String(d.getMonth()+1).padStart(2,"0")}.${String(d.getDate()).padStart(2,"0")}`;
-    return `<div class="case-card done" onclick="openCaseModal('${c.id}')">
-      <div class="case-title">${esc(c.title)}</div>
-      ${c.org?`<div class="case-org">${esc(c.org)}</div>`:""}
-      <div class="case-foot"><span class="wait-label">完成於 ${dateStr}</span><span class="done-mark">✓</span></div>
-    </div>`;
-  }
-  return `<div class="case-card" onclick="openCaseModal('${c.id}')">
-    <div class="case-title">${esc(c.title)}</div>
-    ${c.org?`<div class="case-org">${esc(c.org)}</div>`:""}
-    ${c.note?`<div class="case-note">${esc(c.note)}</div>`:""}
-  </div>`;
-}
-function renderLaneSelect(selectedKey){
-  document.getElementById("lane-select").innerHTML=LANES.map(l=>`<div class="lane-opt ${l.key===selectedKey?"selected":""}"
-    style="--opt-color:${l.color};--opt-bg:${l.bg}" data-lane="${l.key}" onclick="pickLane('${l.key}')">${l.name}</div>`).join("");
-  document.getElementById("lane-select").dataset.selected=selectedKey;
-}
-function pickLane(key){
-  document.querySelectorAll(".lane-opt").forEach(el=>el.classList.toggle("selected", el.dataset.lane===key));
-  document.getElementById("lane-select").dataset.selected=key;
-}
-function openCaseModal(id){
-  editingCaseId=id||null;
-  const titleEl=document.getElementById("case-modal-title");
-  const delBtn=document.getElementById("case-delete-btn");
-  if(id){
-    const c=state.cases.find(x=>x.id===id);
-    titleEl.textContent="編輯案件";
-    document.getElementById("case-title-input").value=c.title;
-    document.getElementById("case-org-input").value=c.org||"";
-    document.getElementById("case-note-input").value=c.note||"";
-    renderLaneSelect(c.lane);
-    delBtn.style.display="block";
-  } else {
-    titleEl.textContent="新增案件";
-    document.getElementById("case-title-input").value="";
-    document.getElementById("case-org-input").value="";
-    document.getElementById("case-note-input").value="";
-    renderLaneSelect("waiting_other");
-    delBtn.style.display="none";
-  }
-  document.getElementById("case-modal").classList.add("open");
-}
-function closeCaseModal(){ document.getElementById("case-modal").classList.remove("open"); editingCaseId=null; }
-function saveCase(){
-  const title=document.getElementById("case-title-input").value.trim();
-  if(!title){ showToast("先幫案子取個名字吧"); return; }
-  const org=document.getElementById("case-org-input").value.trim();
-  const note=document.getElementById("case-note-input").value.trim();
-  const lane=document.getElementById("lane-select").dataset.selected||"waiting_other";
-  const now=Date.now();
-  if(editingCaseId){
-    const c=state.cases.find(x=>x.id===editingCaseId);
-    c.title=title; c.org=org; c.note=note;
-    if(c.lane!==lane){ c.lane=lane; c.enteredAt=now; }
-  } else {
-    state.cases.push({id:String(now)+Math.random().toString(36).slice(2,6), title, org, note, lane, enteredAt:now, createdAt:now});
-  }
-  const ok=saveState(); closeCaseModal(); renderCaseBoard(); if(ok) showToast("儲存了 ✨");
-}
-function deleteCase(){
-  if(!editingCaseId) return;
-  state.cases=state.cases.filter(x=>x.id!==editingCaseId);
-  const ok=saveState(); closeCaseModal(); renderCaseBoard(); if(ok) showToast("已刪除");
-}
-
-// ── CHECKLIST TEMPLATES & INSTANCES (清單) ──
-function parseSteps(text){ return text.split("\n").map(s=>s.trim()).filter(Boolean); }
-function renderChecklistTab(){
-  renderInstanceList();
-  populateTemplateSelect();
-}
-function renderInstanceList(){
-  const active=state.checklistInstances.filter(i=>!i.completedAt);
-  const done=state.checklistInstances.filter(i=>i.completedAt);
-  const activeList=document.getElementById("checklist-active-list");
-  activeList.innerHTML = active.length ? active.map(i=>instanceCardHtml(i)).join("") :
-    `<div class="empty-state"><div class="empty-state-icon">📋</div>還沒有進行中的清單<br>可以套用範本，或自己列步驟</div>`;
-  const doneCard=document.getElementById("checklist-done-card");
-  const doneList=document.getElementById("checklist-done-list");
-  if(done.length){
-    doneCard.style.display="block";
-    doneList.innerHTML=done.sort((a,b)=>b.completedAt.localeCompare(a.completedAt)).map(i=>instanceCardHtml(i)).join("");
-  } else { doneCard.style.display="none"; }
-}
-function instanceCardHtml(inst){
-  const total=inst.steps.length, checked=inst.steps.filter(s=>s.done).length;
-  const pct = total? Math.round(checked/total*100) : 0;
-  const doneCls = inst.completedAt ? "done" : "";
-  return `<div class="checklist-item ${doneCls}" onclick="openRunnerModal('${inst.id}')">
-    <div class="checklist-item-title">${esc(inst.title)}</div>
-    <div class="checklist-item-sub">${inst.templateName?esc(inst.templateName):"自訂清單"}</div>
-    <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-    <div class="progress-text">${checked}/${total}</div>
-  </div>`;
-}
-function populateTemplateSelect(){
-  const sel=document.getElementById("instance-template-select");
-  sel.innerHTML = `<option value="">不套用範本，自己列步驟</option>` +
-    state.checklistTemplates.map(t=>`<option value="${t.id}">${esc(t.name)}（${t.steps.length} 步驟）</option>`).join("");
-}
-function onInstanceTemplateChange(){
-  const val=document.getElementById("instance-template-select").value;
-  document.getElementById("instance-adhoc-wrap").style.display = val ? "none" : "block";
-}
-function openInstanceModal(){
-  document.getElementById("instance-title-input").value="";
-  document.getElementById("instance-adhoc-steps").value="";
-  populateTemplateSelect();
-  onInstanceTemplateChange();
-  document.getElementById("instance-modal").classList.add("open");
-}
-function closeInstanceModal(){ document.getElementById("instance-modal").classList.remove("open"); }
-function createInstance(){
-  const title=document.getElementById("instance-title-input").value.trim();
-  if(!title){ showToast("先幫這次的案件取個名字吧"); return; }
-  const tplId=document.getElementById("instance-template-select").value;
-  let steps=[], templateName="";
-  if(tplId){
-    const tpl=state.checklistTemplates.find(t=>t.id===tplId);
-    if(tpl){ templateName=tpl.name; steps=tpl.steps.map(s=>({id:s.id, text:s.text, done:false})); }
-  } else {
-    const raw=parseSteps(document.getElementById("instance-adhoc-steps").value);
-    if(!raw.length){ showToast("至少列一個步驟吧"); return; }
-    steps=raw.map((text,idx)=>({id:"s"+idx+"_"+Date.now(), text, done:false}));
-  }
-  const inst={ id:String(Date.now())+Math.random().toString(36).slice(2,6), title, templateName, steps, createdAt:new Date().toISOString(), completedAt:null };
-  state.checklistInstances.push(inst);
-  const ok=saveState(); closeInstanceModal(); renderInstanceList(); if(ok) showToast("清單開始了 🌿");
-}
-function openRunnerModal(id){
-  activeInstanceId=id;
-  renderRunner();
-  document.getElementById("runner-modal").classList.add("open");
-}
-function closeRunnerModal(){ document.getElementById("runner-modal").classList.remove("open"); activeInstanceId=null; }
-function renderRunner(){
-  const inst=state.checklistInstances.find(x=>x.id===activeInstanceId);
-  if(!inst) return;
-  document.getElementById("runner-title").textContent=inst.title;
-  const total=inst.steps.length, checked=inst.steps.filter(s=>s.done).length;
-  const pct= total? Math.round(checked/total*100) : 0;
-  document.getElementById("runner-progress-fill").style.width=pct+"%";
-  document.getElementById("runner-progress-text").textContent=checked+"/"+total;
-  document.getElementById("runner-steps").innerHTML = inst.steps.map(s=>`
-    <div class="step-row" onclick="toggleStep('${s.id}')">
-      <div class="step-check ${s.done?"checked":""}">${s.done?"✓":""}</div>
-      <div class="step-text ${s.done?"checked":""}">${esc(s.text)}</div>
-    </div>`).join("");
-}
-function toggleStep(stepId){
-  const inst=state.checklistInstances.find(x=>x.id===activeInstanceId);
-  if(!inst) return;
-  const step=inst.steps.find(s=>s.id===stepId);
-  if(!step) return;
-  step.done=!step.done;
-  const allDone = inst.steps.every(s=>s.done);
-  if(allDone && !inst.completedAt){ inst.completedAt=new Date().toISOString(); confetti(); showToast("🎉 這份清單完成了！"); }
-  else if(!allDone && inst.completedAt){ inst.completedAt=null; }
-  saveState(); renderRunner(); renderInstanceList();
-}
-function deleteInstance(){
-  if(!activeInstanceId) return;
-  state.checklistInstances=state.checklistInstances.filter(x=>x.id!==activeInstanceId);
-  const ok=saveState(); closeRunnerModal(); renderInstanceList(); if(ok) showToast("已刪除");
-}
-
-// ── TEMPLATE MANAGER ──
-function renderTemplateList(){
-  const list=document.getElementById("template-list");
-  if(!state.checklistTemplates.length){ list.innerHTML=`<div class="custom-quote-empty">還沒有任何範本</div>`; return; }
-  list.innerHTML=state.checklistTemplates.map(t=>`
-    <div class="template-item">
-      <div><div class="template-item-name">${esc(t.name)}</div><div class="template-item-sub">${t.steps.length} 個步驟</div></div>
-      <div class="template-item-actions">
-        <button class="tpl-mini-btn" onclick="editTemplate('${t.id}')">編輯</button>
-        <button class="tpl-mini-btn" onclick="deleteTemplate('${t.id}')">刪除</button>
-      </div>
-    </div>`).join("");
-}
-function openTemplateModal(){
-  cancelTemplateEdit();
-  renderTemplateList();
-  document.getElementById("template-modal").classList.add("open");
-}
-function closeTemplateModal(){ document.getElementById("template-modal").classList.remove("open"); }
-function editTemplate(id){
-  const t=state.checklistTemplates.find(x=>x.id===id);
-  if(!t) return;
-  editingTemplateId=id;
-  document.getElementById("template-form-title").textContent="編輯範本";
-  document.getElementById("template-name-input").value=t.name;
-  document.getElementById("template-steps-input").value=t.steps.map(s=>s.text).join("\n");
-  document.getElementById("template-cancel-edit-btn").style.display="block";
-}
-function cancelTemplateEdit(){
-  editingTemplateId=null;
-  document.getElementById("template-form-title").textContent="新增範本";
-  document.getElementById("template-name-input").value="";
-  document.getElementById("template-steps-input").value="";
-  document.getElementById("template-cancel-edit-btn").style.display="none";
-}
-function saveTemplate(){
-  const name=document.getElementById("template-name-input").value.trim();
-  const raw=parseSteps(document.getElementById("template-steps-input").value);
-  if(!name){ showToast("先幫範本取個名字吧"); return; }
-  if(!raw.length){ showToast("至少列一個步驟吧"); return; }
-  if(editingTemplateId){
-    const t=state.checklistTemplates.find(x=>x.id===editingTemplateId);
-    t.name=name; t.steps=raw.map((text,idx)=>({id:"t"+idx+"_"+Date.now(), text}));
-  } else {
-    state.checklistTemplates.push({ id:String(Date.now())+Math.random().toString(36).slice(2,6), name, steps:raw.map((text,idx)=>({id:"t"+idx+"_"+Date.now(), text})) });
-  }
-  const ok=saveState(); cancelTemplateEdit(); renderTemplateList(); populateTemplateSelect(); if(ok) showToast("範本存好了 🌿");
-}
-function deleteTemplate(id){
-  state.checklistTemplates=state.checklistTemplates.filter(x=>x.id!==id);
-  const ok=saveState(); renderTemplateList(); populateTemplateSelect(); if(ok) showToast("已刪除");
-}
-
-// ── DIARY ──
-let editingNoteId=null;
-function noteCardHtml(n){
-  const tilt=((n.id%7)-3)*0.5;
-  const d=getTW(new Date(n.id));
-  const hh=String(d.getUTCHours()).padStart(2,"0"), mm=String(d.getUTCMinutes()).padStart(2,"0");
-  return `<div class="note-card ${n.starred?"starred":""}" style="--tilt:${tilt}deg" onclick="openNoteModal('${n.id}')">
-    <div class="note-date">${n.date.slice(2).replace(/-/g,".")}<span class="note-time">${hh}:${mm}</span></div>
-    <div class="note-text">${esc(n.text)}</div>
-    <div class="note-star" onclick="event.stopPropagation();toggleStar('${n.id}')">${n.starred?"★":"☆"}</div>
-  </div>`;
-}
-function toggleStarFilter(){
-  starFilterOn=!starFilterOn;
-  document.getElementById("diary-filter-btn").classList.toggle("active",starFilterOn);
-  renderNotes();
-}
-function renderNotes(){
-  const wall=document.getElementById("notes-wall");
-  const hintEl=document.getElementById("diary-hint");
-  const query=(document.getElementById("diary-search")||{}).value||"";
-  if(hintEl) hintEl.style.display=state.notes.length?"none":"block";
-  if(!state.notes.length){ wall.innerHTML=`<div class="empty-state"><div class="empty-state-icon">📓</div>想寫就寫，不想寫也沒關係</div>`; return; }
-  let pool=[...state.notes];
-  if(query) pool=pool.filter(n=>n.text.includes(query));
-  if(starFilterOn) pool=pool.filter(n=>n.starred);
-  pool.sort((a,b)=>b.id-a.id);
-  if(!pool.length){ wall.innerHTML=`<div class="empty-state"><div class="empty-state-icon">${starFilterOn?"★":"🔍"}</div>${starFilterOn?"還沒有加星號的便條":"沒有找到符合的便條"}</div>`; return; }
-  wall.innerHTML=pool.map(n=>noteCardHtml(n)).join("");
-}
-function openNoteModal(id){
-  editingNoteId=id||null;
-  const ta=document.getElementById("note-textarea");
-  const del=document.getElementById("note-delete-btn");
-  const dt=document.getElementById("note-modal-date");
-  if(id){ const n=state.notes.find(x=>x.id==id); ta.value=n?n.text:""; dt.textContent=n?n.date.slice(2).replace(/-/g,"."):todayStr().slice(2).replace(/-/g,"."); del.style.display="block"; }
-  else { ta.value=""; dt.textContent=todayStr().slice(2).replace(/-/g,"."); del.style.display="none"; }
-  document.getElementById("note-modal").classList.add("open");
-  setTimeout(()=>ta.focus(),300);
-}
-function closeNoteModal(){ document.getElementById("note-modal").classList.remove("open"); editingNoteId=null; }
-function saveNote(){
-  const text=document.getElementById("note-textarea").value.trim();
-  if(!text){ showToast("寫點什麼吧 🌸"); return; }
-  if(editingNoteId){ const n=state.notes.find(x=>x.id==editingNoteId); if(n) n.text=text; }
-  else state.notes.push({id:Date.now(),date:todayStr(),text,starred:false});
-  const ok=saveState(); closeNoteModal(); renderNotes(); if(ok) showToast("儲存了 ✨");
-}
-function deleteNote(){
-  if(!editingNoteId) return;
-  state.notes=state.notes.filter(x=>x.id!=editingNoteId);
-  const ok=saveState(); closeNoteModal(); renderNotes(); if(ok) showToast("已刪除");
-}
-function toggleStar(id){ const n=state.notes.find(x=>x.id==id); if(n){n.starred=!n.starred;saveState();renderNotes();} }
-
-// ── SETTINGS ──
-function saveName(v){ state.name=(v.trim()||state.name); const ok=saveState(); document.getElementById("top-greeting").textContent=state.name+"，你好"; if(ok) showToast("名字更新了 🌸"); }
-function exportData(tag=""){ const b=new Blob([JSON.stringify(getBroken()?{...state,broken:getBroken()}:state,null,2)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=`gentle-mirror-${tag}${todayStr()}.json`; a.click(); showToast("已下載備份檔案"); }
-// 匯入、清除前先下載目前的資料；等使用者確認存好了，才真的動手
-function hasData(){ return !!getBroken()||[state.notes,state.cases,state.checklistTemplates,state.checklistInstances].some(a=>a&&a.length); }
-function backupThen(verb, action){
-  if(!hasData()){ showConfirm(`確定要${verb}嗎？`, action); return; }
-  showConfirm(`${verb}前會先下載一份目前的資料當備份，要繼續嗎？`, ()=>{
-    exportData(verb+"前備份-");
-    showConfirm(`備份檔存好了嗎？<br>按「確定」就會${verb}，目前的資料沒存到就找不回來了。`, action);
-  });
-}
-function isBackup(d){
-  if(!d||typeof d!=="object"||!Array.isArray(d.notes)) return false;
-  const str=v=>typeof v==="string";
-  const ok=(list,check)=>list==null||(Array.isArray(list)&&list.every(x=>x&&check(x)));
-  return ok(d.notes,n=>str(n.text)&&str(n.date)) && ok(d.cases,c=>str(c.title))
-    && ok(d.checklistTemplates,t=>str(t.name)&&Array.isArray(t.steps)&&t.steps.every(s=>s&&str(s.text)))
-    && ok(d.checklistInstances,i=>str(i.title)&&Array.isArray(i.steps)&&i.steps.every(s=>s&&str(s.text)));
-}
-function importData(e){
-  const f=e.target.files[0]; if(!f) return;
-  const r=new FileReader();
-  r.onload=ev=>{
-    let d;
-    try{ d=JSON.parse(ev.target.result); }catch{ d=null; }
-    if(!isBackup(d)){ showToast("這不是工作櫃的備份檔，請確認"); return; }
-    backupThen("匯入", ()=>{
-      delete d.broken;
-      Object.assign(state,d);
-      if(!state.cases) state.cases=[];
-      if(!state.checklistTemplates) state.checklistTemplates=[];
-      if(!state.checklistInstances) state.checklistInstances=[];
-      const ok=saveState(); if(ok) showToast("資料還原成功"); initApp(); renderNotes();
-    });
-  };
-  r.readAsText(f); e.target.value="";
-}
-function clearData(){
-  backupThen("清除", ()=>{
-    localStorage.removeItem("gm_v3"); localStorage.removeItem(BROKEN_KEY); location.reload();
-  });
-}
-function showConfirm(msg, onConfirm){
-  const existing = document.getElementById("confirm-overlay");
-  if(existing) existing.remove();
-  const el = document.createElement("div");
-  el.id = "confirm-overlay";
-  el.innerHTML = `<div class="confirm-box">
-    <div class="confirm-msg">${msg}</div>
-    <div class="confirm-actions">
-      <button class="confirm-cancel" onclick="document.getElementById('confirm-overlay').remove()">取消</button>
-      <button class="confirm-ok" id="confirm-ok">確定</button>
-    </div>
-  </div>`;
-  document.body.appendChild(el);
-  document.getElementById("confirm-ok").onclick = ()=>{ el.remove(); onConfirm(); };
-  el.onclick = e=>{ if(e.target===el) el.remove(); };
-}
-
-// ── TABS ──
-function switchTab(name,btn){
-  document.querySelectorAll(".tab-pane").forEach(p=>p.classList.remove("active"));
-  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
-  document.getElementById("tab-"+name).classList.add("active");
-  btn.classList.add("active");
-}
-
-// ── UTILS ──
-function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>"); }
-function showToast(msg,ms=2200){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._timer); t._timer=setTimeout(()=>t.classList.remove("show"),ms); }
-function confetti(){
-  const wrap=document.getElementById("confetti-wrap"), cols=["#e8a87c","#a8c5b0","#b8a4d4","#f2c4c4","#f0c060","#a8d4e8"];
-  for(let i=0;i<32;i++){
-    const p=document.createElement("div"); p.className="confetti-piece";
-    p.style.left=Math.random()*100+"vw"; p.style.top="-10px";
-    p.style.background=cols[Math.floor(Math.random()*cols.length)];
-    p.style.animationDelay=Math.random()*0.5+"s"; p.style.animationDuration=(0.9+Math.random()*0.6)+"s";
-    wrap.appendChild(p); setTimeout(()=>p.remove(),2000);
-  }
-}
-
-// ── BOOT ──
-loadState();
-if(state.name){ document.getElementById("welcome-screen").style.display="none"; document.getElementById("app").style.display="flex"; initApp(); }
-if(loadWarning) setTimeout(()=>alert(loadWarning),100);
+load();
+today();
+go();
+if (loadWarning) ask(loadWarning, '知道了', false);
 </script>
 </body>
 </html>
